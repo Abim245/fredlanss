@@ -6,6 +6,7 @@ import Jobs from "./pages/Jobs";
 import PostJob from "./pages/PostJob";
 import Layout from "./components/Layout";
 import ProtectedRoute from "./routes/ProtectedRoute";
+import JobDetail from "./pages/JobDetail";
 
 function App() {
   return (
@@ -32,6 +33,7 @@ function App() {
           }
         />
       </Route>
+      <Route path="/jobs/:id" element={<JobDetail />} />
 
       <Route path="*" element={<Navigate to="/dashboard" replace />} />
     </Routes>

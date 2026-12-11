@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { data, Link } from "react-router-dom";
+import {  Link } from "react-router-dom";
 import { getJobs } from "../api/jobs";
 import { formatNaira } from "../utils/money";
 import { useAuth } from "../hooks/useAuth";
