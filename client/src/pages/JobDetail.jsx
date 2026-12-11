@@ -8,6 +8,17 @@ import BidForm from "../components/BidForm";
 import BidList from "../components/BidList";
 import FundEscrowPanel from "../components/FundEscrowPanel";
 import EscrowSummary from "../components/EscrowSummary";
+import SubmitWorkForm from "../components/SubmitWorkForm";
+import ReviewPanel from "../components/ReviewPanel";
+import SubmissionCard from "../components/SubmissionCard";
+
+const ESCROW_STATUSES = [
+  "in_progress",
+  "submitted",
+  "revision_requested",
+  "completed",
+  "disputed",
+];
 
 export default function JobDetail() {
   const { id } = useParams();
@@ -15,12 +26,19 @@ export default function JobDetail() {
   const [job, setJob] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [reloadKey, setReloadKey] = useState(0);
+
+  // Child components call this after an action, so the page re-asks the backend
+  const refresh = () => setReloadKey((k) => k + 1);
 
   useEffect(() => {
     let cancelled = false;
     getJob(id)
       .then((data) => {
-        if (!cancelled) setJob(data);
+        if (!cancelled) {
+          setJob(data);
+          setError("");
+        }
       })
       .catch((err) => {
         if (!cancelled)
@@ -32,7 +50,7 @@ export default function JobDetail() {
     return () => {
       cancelled = true;
     };
-  }, [id]);
+  }, [id, reloadKey]);
 
   if (loading) return <p>Loading job...</p>;
   if (error)
@@ -45,21 +63,21 @@ export default function JobDetail() {
       </div>
     );
 
-
+  // ⚠️ ASSUMPTIONS: user id may be `id` or `_id`; job.client / job.selectedFreelancer
+  // may be an id or a populated object; the submission comes inside the job response
   const myId = user.id ?? user._id;
   const ownerId = job.client?._id ?? job.client;
-  const isOwner = user.role === "client" && myId === ownerId;
   const selectedId = job.selectedFreelancer?._id ?? job.selectedFreelancer;
-  const isSelectedFreelancer =
-    user.role === "freelancer" && myId === selectedId;
+
+  const isOwner = user.role === "client" && myId === ownerId;
+  const isSelectedFreelancer = user.role === "freelancer" && myId === selectedId;
   const showEscrow = isOwner || isSelectedFreelancer;
-  const ESCROW_STATUSES = [
-    "in_progress",
-    "submitted",
-    "revision_requested",
-    "completed",
-    "disputed",
-  ];
+
+  const submission = job.latestSubmission ?? job.submission ?? null;
+  const canSubmit =
+    isSelectedFreelancer &&
+    ["in_progress", "revision_requested"].includes(job.status);
+  const canReview = isOwner && job.status === "submitted";
 
   return (
     <div className="space-y-6">
@@ -83,10 +101,7 @@ export default function JobDetail() {
         {job.skillsRequired?.length > 0 && (
           <div className="flex flex-wrap gap-2">
             {job.skillsRequired.map((skill) => (
-              <span
-                key={skill}
-                className="text-xs bg-gray-100 px-2 py-1 rounded"
-              >
+              <span key={skill} className="text-xs bg-gray-100 px-2 py-1 rounded">
                 {skill}
               </span>
             ))}
@@ -96,18 +111,46 @@ export default function JobDetail() {
         <p className="whitespace-pre-line text-gray-800">{job.description}</p>
       </div>
 
-
+      {/* One page, different faces: role + status decide what appears */}
       {user.role === "freelancer" && job.status === "open" && (
         <BidForm jobId={job._id} />
       )}
 
       {isOwner && <BidList jobId={job._id} />}
+
       {isOwner && job.status === "awaiting_funding" && (
         <FundEscrowPanel job={job} />
       )}
 
       {showEscrow && ESCROW_STATUSES.includes(job.status) && (
-        <EscrowSummary jobId={job._id} />
+        // key={job.status} makes the summary reload whenever the status changes
+        <EscrowSummary key={job.status} jobId={job._id} />
+      )}
+
+      {/* Delivery */}
+      {isSelectedFreelancer &&
+        job.status === "revision_requested" &&
+        submission?.clientFeedback && (
+          <div className="bg-yellow-50 text-yellow-900 p-4 rounded text-sm">
+            <p className="font-medium">The client asked for changes:</p>
+            <p className="whitespace-pre-line mt-1">{submission.clientFeedback}</p>
+          </div>
+        )}
+
+      {canSubmit && (
+        <SubmitWorkForm
+          jobId={job._id}
+          resubmitting={job.status === "revision_requested"}
+          onSubmitted={refresh}
+        />
+      )}
+
+      {canReview && (
+        <ReviewPanel job={job} submission={submission} onDone={refresh} />
+      )}
+
+      {isSelectedFreelancer && job.status === "submitted" && (
+        <SubmissionCard submission={submission} title="Your submission" />
       )}
     </div>
   );
