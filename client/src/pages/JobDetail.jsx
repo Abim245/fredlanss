@@ -2,10 +2,12 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { getJob } from "../api/jobs";
 import { formatNaira } from "../utils/money";
-import useAuth from "../hooks/useAuth";
+import {useAuth} from "../hooks/useAuth";
 import StatusBanner from "../components/StatusBanner";
 import BidForm from "../components/BidForm";
 import BidList from "../components/BidList";
+import FundEscrowPanel from "../components/FundEscrowPanel";
+import EscrowSummary from "../components/EscrowSummary";
 
 export default function JobDetail() {
   const { id } = useParams();
@@ -43,10 +45,21 @@ export default function JobDetail() {
       </div>
     );
 
-  // ⚠️ ASSUMPTIONS: user id may be `id` or `_id`; job.client may be an id or a populated object
+
   const myId = user.id ?? user._id;
   const ownerId = job.client?._id ?? job.client;
   const isOwner = user.role === "client" && myId === ownerId;
+  const selectedId = job.selectedFreelancer?._id ?? job.selectedFreelancer;
+  const isSelectedFreelancer =
+    user.role === "freelancer" && myId === selectedId;
+  const showEscrow = isOwner || isSelectedFreelancer;
+  const ESCROW_STATUSES = [
+    "in_progress",
+    "submitted",
+    "revision_requested",
+    "completed",
+    "disputed",
+  ];
 
   return (
     <div className="space-y-6">
@@ -70,7 +83,10 @@ export default function JobDetail() {
         {job.skillsRequired?.length > 0 && (
           <div className="flex flex-wrap gap-2">
             {job.skillsRequired.map((skill) => (
-              <span key={skill} className="text-xs bg-gray-100 px-2 py-1 rounded">
+              <span
+                key={skill}
+                className="text-xs bg-gray-100 px-2 py-1 rounded"
+              >
                 {skill}
               </span>
             ))}
@@ -80,12 +96,19 @@ export default function JobDetail() {
         <p className="whitespace-pre-line text-gray-800">{job.description}</p>
       </div>
 
-      {/* One page, different faces: role + status decide what appears */}
+
       {user.role === "freelancer" && job.status === "open" && (
         <BidForm jobId={job._id} />
       )}
 
       {isOwner && <BidList jobId={job._id} />}
+      {isOwner && job.status === "awaiting_funding" && (
+        <FundEscrowPanel job={job} />
+      )}
+
+      {showEscrow && ESCROW_STATUSES.includes(job.status) && (
+        <EscrowSummary jobId={job._id} />
+      )}
     </div>
   );
 }
