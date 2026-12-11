@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { getJob } from "../api/jobs";
 import { formatNaira } from "../utils/money";
-import {useAuth} from "../hooks/useAuth";
+import { useAuth } from "../hooks/useAuth";
 import StatusBanner from "../components/StatusBanner";
 import BidForm from "../components/BidForm";
 import BidList from "../components/BidList";
@@ -11,6 +11,7 @@ import EscrowSummary from "../components/EscrowSummary";
 import SubmitWorkForm from "../components/SubmitWorkForm";
 import ReviewPanel from "../components/ReviewPanel";
 import SubmissionCard from "../components/SubmissionCard";
+import RaiseDisputeForm from "../components/RaiseDisputeForm";
 
 const ESCROW_STATUSES = [
   "in_progress",
@@ -28,7 +29,6 @@ export default function JobDetail() {
   const [error, setError] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
 
-  
   const refresh = () => setReloadKey((k) => k + 1);
 
   useEffect(() => {
@@ -63,13 +63,13 @@ export default function JobDetail() {
       </div>
     );
 
-  
   const myId = user.id ?? user._id;
   const ownerId = job.client?._id ?? job.client;
   const selectedId = job.selectedFreelancer?._id ?? job.selectedFreelancer;
 
   const isOwner = user.role === "client" && myId === ownerId;
-  const isSelectedFreelancer = user.role === "freelancer" && myId === selectedId;
+  const isSelectedFreelancer =
+    user.role === "freelancer" && myId === selectedId;
   const showEscrow = isOwner || isSelectedFreelancer;
 
   const submission = job.latestSubmission ?? job.submission ?? null;
@@ -77,6 +77,9 @@ export default function JobDetail() {
     isSelectedFreelancer &&
     ["in_progress", "revision_requested"].includes(job.status);
   const canReview = isOwner && job.status === "submitted";
+  const canDispute =
+    (isOwner || isSelectedFreelancer) &&
+    ["in_progress", "submitted", "revision_requested"].includes(job.status);
 
   return (
     <div className="space-y-6">
@@ -100,7 +103,10 @@ export default function JobDetail() {
         {job.skillsRequired?.length > 0 && (
           <div className="flex flex-wrap gap-2">
             {job.skillsRequired.map((skill) => (
-              <span key={skill} className="text-xs bg-gray-100 px-2 py-1 rounded">
+              <span
+                key={skill}
+                className="text-xs bg-gray-100 px-2 py-1 rounded"
+              >
                 {skill}
               </span>
             ))}
@@ -110,7 +116,6 @@ export default function JobDetail() {
         <p className="whitespace-pre-line text-gray-800">{job.description}</p>
       </div>
 
-     
       {user.role === "freelancer" && job.status === "open" && (
         <BidForm jobId={job._id} />
       )}
@@ -122,18 +127,19 @@ export default function JobDetail() {
       )}
 
       {showEscrow && ESCROW_STATUSES.includes(job.status) && (
-      
-      
-        <EscrowSummary key={job.status} jobId={job._id} />
-      )}
-
+    
+    <EscrowSummary key={job.status} jobId={job._id} />
+    
+    )}
 
       {isSelectedFreelancer &&
         job.status === "revision_requested" &&
         submission?.clientFeedback && (
           <div className="bg-yellow-50 text-yellow-900 p-4 rounded text-sm">
             <p className="font-medium">The client asked for changes:</p>
-            <p className="whitespace-pre-line mt-1">{submission.clientFeedback}</p>
+            <p className="whitespace-pre-line mt-1">
+              {submission.clientFeedback}
+            </p>
           </div>
         )}
 
@@ -152,6 +158,7 @@ export default function JobDetail() {
       {isSelectedFreelancer && job.status === "submitted" && (
         <SubmissionCard submission={submission} title="Your submission" />
       )}
+      {canDispute && <RaiseDisputeForm jobId={job._id} onRaised={refresh} />}
     </div>
   );
 }

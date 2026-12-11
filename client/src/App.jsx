@@ -9,6 +9,7 @@ import { ProtectedRoute } from "./routes/ProtectedRoute";
 import JobDetail from "./pages/JobDetail";
 import PaymentCallback from "./pages/PaymentCallback";
 import Profile from "./pages/Profile";
+import AdminDisputes from "./pages/AdminDisputes";
 
 function App() {
   return (
@@ -16,7 +17,6 @@ function App() {
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
 
-      
       <Route
         element={
           <ProtectedRoute>
@@ -34,17 +34,25 @@ function App() {
             </ProtectedRoute>
           }
         />
-        
-      <Route path="/jobs/:id" element={<JobDetail />} />
-      <Route path="/payment/callback" element={<PaymentCallback />} />
-      <Route
-        path="/profile"
-        element={
-          <ProtectedRoute roles={["freelancer"]}>
-            <Profile />
-          </ProtectedRoute>
-        }
-      />
+
+        <Route path="/jobs/:id" element={<JobDetail />} />
+        <Route path="/payment/callback" element={<PaymentCallback />} />
+        <Route
+          path="/profile"
+          element={
+            <ProtectedRoute roles={["freelancer"]}>
+              <Profile />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/disputes"
+          element={
+            <ProtectedRoute roles={["admin"]}>
+              <AdminDisputes />
+            </ProtectedRoute>
+          }
+        />
       </Route>
 
       <Route path="*" element={<Navigate to="/dashboard" replace />} />

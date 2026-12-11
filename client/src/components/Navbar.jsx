@@ -24,6 +24,11 @@ export default function Navbar() {
             My profile
           </Link>
         )}
+        {user.role === "admin" && (
+          <Link to="/admin/disputes" className="text-gray-600 hover:text-black">
+            Disputes
+          </Link>
+        )}
         <div className="ml-auto flex items-center gap-3 text-sm">
           <NotificationBell />
           <span className="text-gray-600">
