@@ -1,13 +1,14 @@
 import { Routes, Route, Navigate } from "react-router-dom";
-import {Login} from "./pages/Login";
+import { Login } from "./pages/Login";
 import Register from "./pages/Register";
-import {Dashboard} from "./pages/Dashboard";
+import { Dashboard } from "./pages/Dashboard";
 import Jobs from "./pages/Jobs";
 import PostJob from "./pages/PostJob";
 import Layout from "./components/Layout";
-import {ProtectedRoute} from "./routes/ProtectedRoute";
+import { ProtectedRoute } from "./routes/ProtectedRoute";
 import JobDetail from "./pages/JobDetail";
 import PaymentCallback from "./pages/PaymentCallback";
+import Profile from "./pages/Profile";
 
 function App() {
   return (
@@ -15,7 +16,7 @@ function App() {
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
 
-      {/* Everything inside needs login, and shows the navbar */}
+      
       <Route
         element={
           <ProtectedRoute>
@@ -33,9 +34,18 @@ function App() {
             </ProtectedRoute>
           }
         />
-      </Route>
+        
       <Route path="/jobs/:id" element={<JobDetail />} />
       <Route path="/payment/callback" element={<PaymentCallback />} />
+      <Route
+        path="/profile"
+        element={
+          <ProtectedRoute roles={["freelancer"]}>
+            <Profile />
+          </ProtectedRoute>
+        }
+      />
+      </Route>
 
       <Route path="*" element={<Navigate to="/dashboard" replace />} />
     </Routes>
