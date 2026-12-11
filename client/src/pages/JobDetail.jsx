@@ -28,7 +28,7 @@ export default function JobDetail() {
   const [error, setError] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
 
-  // Child components call this after an action, so the page re-asks the backend
+  
   const refresh = () => setReloadKey((k) => k + 1);
 
   useEffect(() => {
@@ -63,8 +63,7 @@ export default function JobDetail() {
       </div>
     );
 
-  // ⚠️ ASSUMPTIONS: user id may be `id` or `_id`; job.client / job.selectedFreelancer
-  // may be an id or a populated object; the submission comes inside the job response
+  
   const myId = user.id ?? user._id;
   const ownerId = job.client?._id ?? job.client;
   const selectedId = job.selectedFreelancer?._id ?? job.selectedFreelancer;
@@ -111,7 +110,7 @@ export default function JobDetail() {
         <p className="whitespace-pre-line text-gray-800">{job.description}</p>
       </div>
 
-      {/* One page, different faces: role + status decide what appears */}
+     
       {user.role === "freelancer" && job.status === "open" && (
         <BidForm jobId={job._id} />
       )}
@@ -123,11 +122,12 @@ export default function JobDetail() {
       )}
 
       {showEscrow && ESCROW_STATUSES.includes(job.status) && (
-        // key={job.status} makes the summary reload whenever the status changes
+      
+      
         <EscrowSummary key={job.status} jobId={job._id} />
       )}
 
-      {/* Delivery */}
+
       {isSelectedFreelancer &&
         job.status === "revision_requested" &&
         submission?.clientFeedback && (
