@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { getBids } from "../api/jobs";
 import { formatNaira } from "../utils/money";
+import StarRating from "./StarRating";
 
 export default function BidList({ jobId }) {
   const [bids, setBids] = useState([]);
@@ -45,6 +46,19 @@ export default function BidList({ jobId }) {
             <span className="text-xs bg-gray-100 px-2 py-1 rounded">
               {bid.status}
             </span>
+            {bid.freelancer?.rating != null && (
+              <div className="flex items-center gap-2 mt-1 text-xs text-gray-600">
+                <StarRating
+                  value={Math.round(bid.freelancer.rating)}
+                  readOnly
+                />
+                <span>
+                  {Number(bid.freelancer.rating).toFixed(1)}
+                  {bid.freelancer.completedJobs != null &&
+                    ` · ${bid.freelancer.completedJobs} jobs completed`}
+                </span>
+              </div>
+            )}
           </div>
           <p className="text-sm text-gray-700 mt-2">{bid.proposal}</p>
           <p className="text-sm mt-2">{formatNaira(bid.proposedPrice)}</p>

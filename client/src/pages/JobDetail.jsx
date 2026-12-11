@@ -12,6 +12,7 @@ import SubmitWorkForm from "../components/SubmitWorkForm";
 import ReviewPanel from "../components/ReviewPanel";
 import SubmissionCard from "../components/SubmissionCard";
 import RaiseDisputeForm from "../components/RaiseDisputeForm";
+import ReviewForm from "../components/ReviewForm";
 
 const ESCROW_STATUSES = [
   "in_progress",
@@ -81,6 +82,13 @@ export default function JobDetail() {
     (isOwner || isSelectedFreelancer) &&
     ["in_progress", "submitted", "revision_requested"].includes(job.status);
 
+  const canRate =
+    (isOwner || isSelectedFreelancer) && job.status === "completed";
+  const myReview = (job.reviews ?? []).find(
+    (r) => (r.reviewer?._id ?? r.reviewer) === myId,
+  );
+  const otherName = isOwner ? job.selectedFreelancer?.name : job.client?.name;
+
   return (
     <div className="space-y-6">
       <Link to="/jobs" className="text-blue-600 underline text-sm">
@@ -127,10 +135,8 @@ export default function JobDetail() {
       )}
 
       {showEscrow && ESCROW_STATUSES.includes(job.status) && (
-    
-    <EscrowSummary key={job.status} jobId={job._id} />
-    
-    )}
+        <EscrowSummary key={job.status} jobId={job._id} />
+      )}
 
       {isSelectedFreelancer &&
         job.status === "revision_requested" &&
@@ -159,6 +165,9 @@ export default function JobDetail() {
         <SubmissionCard submission={submission} title="Your submission" />
       )}
       {canDispute && <RaiseDisputeForm jobId={job._id} onRaised={refresh} />}
+      {canRate && (
+        <ReviewForm jobId={job._id} otherName={otherName} existing={myReview} />
+      )}
     </div>
   );
 }
