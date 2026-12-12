@@ -1,19 +1,20 @@
-import mongoose from 'mongoose';
+import mongoose from "mongoose";
 const { Schema } = mongoose;
 
 const disputeSchema = new Schema(
   {
-    job: { type: Schema.Types.ObjectId, ref: 'Job' },
-    raisedBy: { type: Schema.Types.ObjectId, ref: 'User' },
-    reason: { type: String, required: true },
-    evidence: [{ type: String }],
-    status: { type: String, enum: ['open', 'resolved'], default: 'open' },
-    resolution: { type: String, enum: ['full_refund', 'split', 'full_release'] },
-    resolvedBy: { type: Schema.Types.ObjectId, ref: 'User' },
-    createdAt: { type: Date, default: Date.now }
-  }
+    job: { type: Schema.Types.ObjectId, ref: "Job", required: true },
+    escrow: { type: Schema.Types.ObjectId, ref: "Escrow" },
+    raisedBy: { type: Schema.Types.ObjectId, ref: "User", required: true },
+    reason: { type: String, required: true, maxlength: 3000 },
+    evidence: [String],
+    status: { type: String, enum: ["open", "resolved"], default: "open" },
+    resolution: { type: String, enum: ["full_refund", "split", "full_release"] },
+    clientPercent: Number, // only for "split"
+    adminNote: String,
+    resolvedBy: { type: Schema.Types.ObjectId, ref: "User" },
+    resolvedAt: Date,
+  },
+  { timestamps: true }
 );
-
-
-
-export default mongoose.model('Dispute', disputeSchema);
+export default mongoose.model("Dispute", disputeSchema);

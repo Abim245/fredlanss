@@ -1,0 +1,33 @@
+import { Router } from "express";
+import { protect, authorize } from "../middleware/auth.js";
+import upload from "../middleware/upload.js";
+import { createJob, listJobs, getJob, updateJob, cancelJob, selectNow } from "../controllers/jobController.js";
+import { placeBid, listBids } from "../controllers/bidController.js";
+import { submitWork, getSubmission, approveWork, requestRevision } from "../controllers/submissionController.js";
+import { raiseDispute } from "../controllers/disputeController.js";
+import { sendMessage, listMessages } from "../controllers/messageController.js";
+import { createReview } from "../controllers/reviewController.js";
+
+const router = Router();
+router.use(protect); // every job route needs a logged-in user
+
+router.route("/").post(authorize("client"), createJob).get(listJobs);
+router.route("/:id").get(getJob).patch(authorize("client"), updateJob);
+router.post("/:id/cancel", authorize("client"), cancelJob);
+router.post("/:id/select", authorize("client", "admin"), selectNow);
+
+router.route("/:id/bids")
+  .post(authorize("freelancer"), placeBid)
+  .get(authorize("client", "admin"), listBids);
+
+router.post("/:id/submit", authorize("freelancer"), upload.array("files", 5), submitWork);
+router.get("/:id/submission", getSubmission);
+router.post("/:id/approve", authorize("client"), approveWork);
+router.post("/:id/request-revision", authorize("client"), requestRevision);
+
+router.post("/:id/dispute", authorize("client", "freelancer"), raiseDispute);
+
+router.route("/:id/messages").get(listMessages).post(sendMessage);
+router.post("/:id/reviews", authorize("client", "freelancer"), createReview);
+
+export default router;

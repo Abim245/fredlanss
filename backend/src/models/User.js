@@ -1,24 +1,21 @@
-import mongoose from 'mongoose';
+// REFERENCE ONLY: compare with YOUR model. The code relies on these field names.
+import mongoose from "mongoose";
 const { Schema } = mongoose;
 
 const userSchema = new Schema(
   {
-    name: { type: String, required: true },
-    email: { type: String, unique: true, required: true },
-    password: { type: String, required: true },
-    role: { type: String, enum: ['donor', 'hospital', 'bloodbank', 'admin'], required: true },
-    skills: [{ type: String }],
-    bio: { type: String, maxlength: 200 },
-    bidRange: {
-      min: { type: Number, default: 0 },
-      max: { type: Number, default: Infinity }
-    },
-    refreshToken: { type: String },
-    createdAt: { type: Date, default: Date.now }
+    name: { type: String, required: true, trim: true },
+    email: { type: String, required: true, unique: true, lowercase: true },
+    password: { type: String, required: true, select: false },
+    role: { type: String, enum: ["client", "freelancer", "admin"], default: "client" },
+    skills: [{ type: String, lowercase: true, trim: true }], // stored lowercase!
+    bio: String,
+    bidRange: { min: Number, max: Number }, // kobo
+    rating: { type: Number, default: 0 },
+    completedJobs: { type: Number, default: 0 },
+    walletBalance: { type: Number, default: 0 }, // kobo, NEW: needed for escrow releases
+    refreshToken: { type: String, select: false },
   },
   { timestamps: true }
 );
-
-
-
-export default mongoose.model('User', userSchema);
+export default mongoose.model("User", userSchema);

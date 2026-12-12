@@ -1,18 +1,17 @@
-import mongoose, { SchemaType } from 'mongoose';
+import mongoose from "mongoose";
 const { Schema } = mongoose;
 
 const applicationSchema = new Schema(
   {
-    job: {type: Schema.Types.ObjectId, ref: 'Job'},
-    freelancer: {type: Schema.Types.ObjectId, ref: 'User'},
-    proposal: {type: String, required: true},
-    proposedPrice: {type: String, required: true},
-    status: { type: String, enum: ['pending','shortlisted', 'selected','rejected'], required: true},
-    aiScore: {type: String},
-    aiReason: {type: String},
-  }
+    job: { type: Schema.Types.ObjectId, ref: "Job", required: true },
+    freelancer: { type: Schema.Types.ObjectId, ref: "User", required: true },
+    proposal: { type: String, required: true, maxlength: 3000 },
+    proposedPrice: Number,
+    status: { type: String, enum: ["pending", "shortlisted", "selected", "rejected"], default: "pending" },
+    aiScore: Number,
+    aiReason: String,
+  },
+  { timestamps: true }
 );
-
-
-
-export default mongoose.model('Application', applicationSchema);
+applicationSchema.index({ job: 1, freelancer: 1 }, { unique: true }); // one application per freelancer per job
+export default mongoose.model("Application", applicationSchema);
