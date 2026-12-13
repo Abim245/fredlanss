@@ -2,7 +2,7 @@ import User from '../models/User.js';
 import jwt from 'jsonwebtoken';
 import bcrypt from 'bcryptjs';
 import { validationResult } from 'express-validator';
-const register = async (req, res) => {
+export const register = async (req, res) => {
     const {name, email, password, role} = req.body;
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
@@ -32,9 +32,84 @@ const register = async (req, res) => {
         return res.status(400).json({ error: 'Failed to create user or generate token' });
     }
 }
-// POST /api/auth/register  {name, email, password, role}
-//   → validate input (express-validator)
-//   → does this email already exist? yes → 409 error
-//   → create user (pre-save hook hashes password)
-//   → issue tokens
-//   → respond with user (no password) + access token
+
+export const login = async (req, res) => {
+    const { email, password } = req.body;
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+        return res.status(400).json({ errors: errors.array() });
+    }
+
+    const user = await User.findOne({ email }).select('+password');
+    if (!user) {
+        return res.status(401).json({ error: 'Invalid credentials' });
+    }
+
+    const isMatch = await bcrypt.compare(password, user.password);
+    if (!isMatch) {
+        return res.status(401).json({ error: 'Invalid credentials' });
+    }
+    if (!user || !user.password) {
+        return res.status(401).json({ error: 'Invalid credentials' });
+    }
+    const accessToken = jwt.sign({ userId: user._id }, process.env.JWT_SECRET, { expiresIn: '1h' });
+    const refreshToken = jwt.sign({ userId: user._id }, process.env.JWT_REFRESH_SECRET, { expiresIn: '7d' });
+    user.refreshToken = refreshToken;
+    await user.save();
+
+    res.json({ 
+        user: { id: user._id, name: user.name, email: user.email, role: user.role }, 
+        accessToken 
+    });
+
+}
+export const refreshToken = async (req, res) => {
+    const { token } = req.body;
+
+    if (!token) {
+        return res.status(401).json({ error: 'Refresh token is required' });
+    }
+    
+    try {
+        const decoded = jwt.verify(token, process.env.JWT_REFRESH_SECRET);
+        const user = await User.findById(decoded.userId);
+
+        if (!user || user.refreshToken !== token) {
+            return res.status(403).json({ error: 'Invalid refresh token' });
+        }
+
+        const accessToken = jwt.sign({ userId: user._id }, process.env.JWT_SECRET, { expiresIn: '1h' });
+        const newRefreshToken = jwt.sign({ userId: user._id }, process.env.JWT_REFRESH_SECRET, { expiresIn: '7d' });
+
+        user.refreshToken = newRefreshToken;
+        await user.save();
+
+        res.json({ accessToken, refreshToken: newRefreshToken });
+    } catch (err) {
+        return res.status(403).json({ error: 'Invalid or expired refresh token' });
+    }
+};
+
+export const logout = async (req, res) => {
+    const { token } = req.body;
+
+    if (!token) {
+        return res.status(400).json({ error: 'Refresh token is required' });
+    }
+
+    try {
+        const decoded = jwt.verify(token, process.env.JWT_REFRESH_SECRET);
+        const user = await User.findById(decoded.userId);
+
+        if (!user || user.refreshToken !== token) {
+            return res.status(403).json({ error: 'Invalid refresh token' });
+        }
+
+        user.refreshToken = null;
+        await user.save();
+
+        res.json({ message: 'Logged out successfully' });
+    } catch (err) {
+        return res.status(403).json({ error: 'Invalid or expired refresh token' });
+    }
+}
