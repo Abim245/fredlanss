@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { protect } from "../middleware/auth.js";
-import { getWallet, withdraw } from "../controllers/walletController.js";
+import { getWallet, withdraw } from "../controllers/ledger.js";
 
 const router = Router();
 router.use(protect);

@@ -1,10 +1,10 @@
 import { Router } from "express";
-import jobRoutes from "./jobRoutes.js";
-import escrowRoutes from "./escrowRoutes.js";
-import paymentRoutes from "./paymentRoutes.js";
-import walletRoutes from "./walletRoutes.js";
-import disputeRoutes from "./disputeRoutes.js";
-import notificationRoutes from "./notificationRoutes.js";
+import escrowRoutes from "./escrow.js";
+import paymentRoutes from "./leger.js";
+import walletRoutes from "./wallet.js";
+import jobRoutes from "./job.js";
+import disputeRoutes from "./dispute.js";
+import notificationRoutes from "./notification.js";
 
 // In app.js:  app.use("/api", routes)
 // (keep your own /api/auth and /api/users routes mounted separately)

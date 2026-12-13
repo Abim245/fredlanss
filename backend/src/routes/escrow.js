@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { protect, authorize } from "../middleware/auth.js";
-import { fundEscrow, verifyPayment, getEscrow } from "../controllers/escrowController.js";
+import { fundEscrow, verifyPayment, getEscrow } from "../controllers/escrow.js";
 
 const router = Router();
 router.use(protect);

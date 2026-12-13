@@ -1,7 +1,7 @@
 import Notification from "../models/Notification.js";
 import User from "../models/User.js";
 import { emitToUser } from "../socket.js";
-import { sendEmail } from "../utils/sendEmail.js";
+import { sendEmail } from "../utils/sendEmailer.js";
 
 // Notifications are a "nice to have": they must NEVER make a payment or a request fail,
 // so both functions swallow their own errors.

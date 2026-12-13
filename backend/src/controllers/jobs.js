@@ -1,5 +1,5 @@
 import Job from "../models/Job.js";
-import Bid from "../models/Bid.js";
+import Bid from "../models/Application.js";
 import Escrow from "../models/Escrow.js";
 import User from "../models/User.js";
 import AppError from "../utils/AppError.js";

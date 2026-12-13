@@ -1,5 +1,5 @@
 import Job from "../models/Job.js";
-import Bid from "../models/Bid.js";
+import Bid from "../models/Application.js";
 import { setJobStatus } from "../utils/stateMachine.js";
 import { rankCandidates, fallbackRank } from "./aiService.js";
 import { notify, notifyMany } from "./notificationService.js";

@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { protect, authorize } from "../middleware/auth.js";
-import { listDisputes, resolve } from "../controllers/disputeController.js";
+import { listDisputes, resolve } from "../controllers/dispute.js";
 
 const router = Router();
 router.use(protect, authorize("admin"));

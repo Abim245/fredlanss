@@ -1,5 +1,5 @@
 import Escrow from "../models/Escrow.js";
-import Transaction from "../models/Transaction.js";
+import Transaction from "../models/Ledger.js";
 import AppError from "../utils/AppError.js";
 import asyncHandler from "../utils/asyncHandler.js";
 import { getJobOrThrow, sameId } from "../utils/jobAccess.js";

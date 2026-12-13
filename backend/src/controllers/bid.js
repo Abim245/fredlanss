@@ -1,4 +1,4 @@
-import Bid from "../models/Bid.js";
+import Bid from "../models/Application.js";
 import AppError from "../utils/AppError.js";
 import asyncHandler from "../utils/asyncHandler.js";
 import { requireFields } from "../utils/validate.js";
