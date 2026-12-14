@@ -4,11 +4,11 @@ export default function SubmissionCard({ submission, title = "Submitted work" })
   const files = submission.files ?? [];
 
   return (
-    <div className="bg-white p-4 rounded shadow space-y-3">
+    <div className="card p-5 space-y-3">
       <h2 className="font-semibold">{title}</h2>
 
       {submission.note && (
-        <p className="text-sm text-gray-800 whitespace-pre-line">
+        <p className="text-sm text-zinc-800 whitespace-pre-line">
           {submission.note}
         </p>
       )}
@@ -27,7 +27,7 @@ export default function SubmissionCard({ submission, title = "Submitted work" })
                   href={url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-blue-600 underline"
+                  className="text-brand-700 underline"
                 >
                   {name}
                 </a>
@@ -36,7 +36,7 @@ export default function SubmissionCard({ submission, title = "Submitted work" })
           })}
         </ul>
       ) : (
-        <p className="text-sm text-gray-500">No files attached.</p>
+        <p className="text-sm text-zinc-500">No files attached.</p>
       )}
     </div>
   );

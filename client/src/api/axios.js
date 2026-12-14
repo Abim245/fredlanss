@@ -21,6 +21,7 @@ let refreshPromise = null;
 function refreshAccessToken() {
   if (!refreshPromise) {
     
+
     refreshPromise = axios
       .post(`${import.meta.env.VITE_API_URL}/auth/refresh`, null, {
         withCredentials: true,
@@ -37,7 +38,6 @@ function refreshAccessToken() {
   return refreshPromise;
 }
 
-
 const NO_REFRESH = ["/auth/login", "/auth/register", "/auth/refresh"];
 
 api.interceptors.response.use(
@@ -51,15 +51,13 @@ api.interceptors.response.use(
       return Promise.reject(error);
     }
 
-    original._retry = true;
-
+    original._retry = true; 
     try {
       const token = await refreshAccessToken();
       original.headers.Authorization = `Bearer ${token}`;
-      return api(original);
+      return api(original); 
     } catch {
-    
-
+      
       localStorage.removeItem("accessToken");
       window.dispatchEvent(new Event("auth:expired"));
       return Promise.reject(error);

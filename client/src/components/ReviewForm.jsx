@@ -11,11 +11,11 @@ export default function ReviewForm({ jobId, otherName, existing }) {
 
   if (existing) {
     return (
-      <div className="bg-white p-4 rounded shadow space-y-2">
+      <div className="card p-5 space-y-2">
         <h2 className="font-semibold">Your review of {otherName}</h2>
         <StarRating value={existing.rating} readOnly />
         {existing.comment && (
-          <p className="text-sm text-gray-800 whitespace-pre-line">
+          <p className="text-sm text-zinc-800 whitespace-pre-line">
             {existing.comment}
           </p>
         )}
@@ -48,7 +48,7 @@ export default function ReviewForm({ jobId, otherName, existing }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="bg-white p-4 rounded shadow space-y-3">
+    <form onSubmit={handleSubmit} className="card p-5 space-y-3">
       <h2 className="font-semibold">
         How was working with {otherName ?? "the other person"}?
       </h2>
@@ -65,13 +65,13 @@ export default function ReviewForm({ jobId, otherName, existing }) {
         onChange={(e) => setComment(e.target.value)}
         rows={3}
         maxLength={500}
-        className="w-full border rounded px-3 py-2"
+        className="input"
       />
 
       <button
         type="submit"
         disabled={submitting}
-        className="bg-blue-600 text-white rounded px-4 py-2 disabled:opacity-50"
+        className="btn-primary"
       >
         {submitting ? "Sending..." : "Submit review"}
       </button>

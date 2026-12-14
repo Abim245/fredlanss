@@ -36,7 +36,7 @@ export default function SubmitWorkForm({ jobId, resubmitting, onSubmitted }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="bg-white p-4 rounded shadow space-y-3">
+    <form onSubmit={handleSubmit} className="card p-5 space-y-3">
       <h2 className="font-semibold">
         {resubmitting ? "Resubmit your work" : "Submit your work"}
       </h2>
@@ -50,7 +50,7 @@ export default function SubmitWorkForm({ jobId, resubmitting, onSubmitted }) {
         value={note}
         onChange={(e) => setNote(e.target.value)}
         rows={4}
-        className="w-full border rounded px-3 py-2"
+        className="input"
       />
 
       <div>
@@ -61,7 +61,7 @@ export default function SubmitWorkForm({ jobId, resubmitting, onSubmitted }) {
           onChange={handleFiles}
           className="text-sm"
         />
-        <p className="text-xs text-gray-500 mt-1">
+        <p className="text-xs text-zinc-500 mt-1">
           Up to {MAX_FILES} files, {MAX_MB} MB each ({ALLOWED.join(", ")}).
         </p>
       </div>
@@ -69,7 +69,7 @@ export default function SubmitWorkForm({ jobId, resubmitting, onSubmitted }) {
       <button
         type="submit"
         disabled={submitting || Boolean(error)}
-        className="bg-blue-600 text-white rounded px-4 py-2 disabled:opacity-50"
+        className="btn-primary"
       >
         {submitting ? "Uploading..." : "Submit work"}
       </button>

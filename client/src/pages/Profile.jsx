@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { getUser, updateProfile } from "../api/users";
 import { toKobo } from "../utils/money";
 import {useAuth} from "../hooks/useAuth";
+import Field from "../components/Field";
 
 export default function Profile() {
   const { user } = useAuth();
@@ -85,47 +86,41 @@ export default function Profile() {
   if (loading) return <p>Loading your profile...</p>;
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      className="max-w-lg bg-white p-6 rounded-lg shadow space-y-4"
-    >
-      <h1 className="text-2xl font-semibold">Your profile</h1>
-      <p className="text-sm text-gray-600">
-        We use your skills and price range to decide which jobs to tell you
-        about. Jobs outside your range won't reach you.
-      </p>
+  <div className="mx-auto w-full max-w-2xl">
+    <h1 className="text-3xl font-bold tracking-tight text-zinc-900">Your profile</h1>
+    <p className="mt-2 text-zinc-600">
+      We use your skills and price range to decide which jobs to tell you about. Jobs outside
+      your range won't reach you.
+    </p>
 
+    <form onSubmit={handleSubmit} className="card mt-8 space-y-6 p-5 sm:p-8">
       {error && (
-        <p className="text-sm text-red-600 bg-red-50 p-2 rounded">{error}</p>
+        <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
+          {error}
+        </p>
       )}
       {saved && (
-        <p className="text-sm text-green-800 bg-green-50 p-2 rounded">
+        <p role="status" className="rounded-lg bg-brand-50 p-3 text-sm text-brand-800">
           Profile saved.
         </p>
       )}
 
-      <textarea
-        name="bio"
-        placeholder="A short bio: who you are and what you do best"
-        value={form.bio}
-        onChange={handleChange}
-        rows={4}
-        className="w-full border rounded px-3 py-2"
-      />
+      <Field label="About you" hint="Who you are and what you do best.">
+        <textarea name="bio" value={form.bio} onChange={handleChange} rows={4} className="input" />
+      </Field>
 
-      <div>
+      <Field label="Skills" hint="Separate with commas. We compare these with each job's skills.">
         <input
           name="skills"
-          placeholder="Skills, separated by commas (React, Tailwind, Node.js)"
           value={form.skills}
           onChange={handleChange}
-          className="w-full border rounded px-3 py-2"
+          placeholder="React, Tailwind, Node.js"
+          className="input"
         />
-      </div>
+      </Field>
 
-      <div className="grid grid-cols-2 gap-3">
-        <label className="text-sm text-gray-600">
-          Minimum job price (₦)
+      <div className="grid gap-6 sm:grid-cols-2">
+        <Field label="Lowest job price you'll take (₦)">
           <input
             name="min"
             type="number"
@@ -134,11 +129,10 @@ export default function Profile() {
             value={form.min}
             onChange={handleChange}
             required
-            className="w-full border rounded px-3 py-2 mt-1"
+            className="input"
           />
-        </label>
-        <label className="text-sm text-gray-600">
-          Maximum job price (₦)
+        </Field>
+        <Field label="Highest job price you'll take (₦)">
           <input
             name="max"
             type="number"
@@ -147,18 +141,15 @@ export default function Profile() {
             value={form.max}
             onChange={handleChange}
             required
-            className="w-full border rounded px-3 py-2 mt-1"
+            className="input"
           />
-        </label>
+        </Field>
       </div>
 
-      <button
-        type="submit"
-        disabled={saving}
-        className="w-full bg-blue-600 text-white rounded py-2 disabled:opacity-50"
-      >
+      <button type="submit" disabled={saving} className="btn-primary w-full sm:w-auto">
         {saving ? "Saving..." : "Save profile"}
       </button>
     </form>
-  );
+  </div>
+);
 }

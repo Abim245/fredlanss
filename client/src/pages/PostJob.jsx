@@ -2,8 +2,15 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { createJob } from "../api/jobs";
 import { toKobo } from "../utils/money";
+import Field from "../components/Field";
 
-const CATEGORIES = ["Web Development", "Design", "Writing", "Marketing", "Other"];
+const CATEGORIES = [
+  "Web Development",
+  "Design",
+  "Writing",
+  "Marketing",
+  "Other",
+];
 
 export default function PostJob() {
   const navigate = useNavigate();
@@ -55,86 +62,113 @@ export default function PostJob() {
   }
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      className="max-w-lg bg-white p-6 rounded-lg shadow space-y-4"
-    >
-      <h1 className="text-2xl font-semibold">Post a job</h1>
+    <div className="mx-auto w-full max-w-2xl">
+      <h1 className="text-3xl font-bold tracking-tight text-zinc-900">
+        Post a job
+      </h1>
+      <p className="mt-2 text-zinc-600">
+        Describe the work and set a fixed price. Freelancers whose price range
+        includes your budget will be notified.
+      </p>
 
-      {error && (
-        <p className="text-sm text-red-600 bg-red-50 p-2 rounded">{error}</p>
-      )}
+      <form onSubmit={handleSubmit} className="card mt-8 space-y-6 p-5 sm:p-8">
+        {error && (
+          <p
+            role="alert"
+            className="rounded-lg bg-red-50 p-3 text-sm text-red-700"
+          >
+            {error}
+          </p>
+        )}
 
-      <input
-        name="title"
-        placeholder="Job title"
-        value={form.title}
-        onChange={handleChange}
-        required
-        className="w-full border rounded px-3 py-2"
-      />
+        <Field label="Job title">
+          <input
+            name="title"
+            value={form.title}
+            onChange={handleChange}
+            required
+            placeholder="e.g. Landing page for a bakery"
+            className="input"
+          />
+        </Field>
 
-      <textarea
-        name="description"
-        placeholder="Describe the work"
-        value={form.description}
-        onChange={handleChange}
-        required
-        rows={5}
-        className="w-full border rounded px-3 py-2"
-      />
+        <Field
+          label="What needs to be done?"
+          hint="Be specific about what you expect to receive."
+        >
+          <textarea
+            name="description"
+            value={form.description}
+            onChange={handleChange}
+            required
+            rows={6}
+            className="input"
+          />
+        </Field>
 
-      <select
-        name="category"
-        value={form.category}
-        onChange={handleChange}
-        className="w-full border rounded px-3 py-2"
-      >
-        {CATEGORIES.map((c) => (
-          <option key={c}>{c}</option>
-        ))}
-      </select>
+        <div className="grid gap-6 sm:grid-cols-2">
+          <Field label="Category">
+            <select
+              name="category"
+              value={form.category}
+              onChange={handleChange}
+              className="input"
+            >
+              {CATEGORIES.map((c) => (
+                <option key={c}>{c}</option>
+              ))}
+            </select>
+          </Field>
 
-      <input
-        name="skills"
-        placeholder="Skills needed, separated by commas (React, Tailwind)"
-        value={form.skills}
-        onChange={handleChange}
-        className="w-full border rounded px-3 py-2"
-      />
+          <Field label="Skills needed" hint="Separate with commas.">
+            <input
+              name="skills"
+              value={form.skills}
+              onChange={handleChange}
+              placeholder="React, Tailwind"
+              className="input"
+            />
+          </Field>
+        </div>
 
-      <input
-        name="price"
-        type="number"
-        min="1"
-        step="0.01"
-        placeholder="Fixed price (₦)"
-        value={form.price}
-        onChange={handleChange}
-        required
-        className="w-full border rounded px-3 py-2"
-      />
+        <div className="grid gap-6 sm:grid-cols-2">
+          <Field
+            label="Fixed price (₦)"
+            hint="You pay this into escrow once a freelancer is selected."
+          >
+            <input
+              name="price"
+              type="number"
+              min="1"
+              step="0.01"
+              value={form.price}
+              onChange={handleChange}
+              required
+              className="input"
+            />
+          </Field>
 
-      <label className="block text-sm text-gray-600">
-        Deadline
-        <input
-          name="deadline"
-          type="date"
-          min={today}
-          value={form.deadline}
-          onChange={handleChange}
-          required
-          className="w-full border rounded px-3 py-2 mt-1"
-        />
-      </label>
+          <Field label="Deadline">
+            <input
+              name="deadline"
+              type="date"
+              min={today}
+              value={form.deadline}
+              onChange={handleChange}
+              required
+              className="input"
+            />
+          </Field>
+        </div>
 
-      <button
-        type="submit"
-        disabled={submitting}
-        className="w-full bg-blue-600 text-white rounded py-2 disabled:opacity-50"
-      >
-        {submitting ? "Posting..." : "Post job"}
-      </button>
-    </form>
+        <button
+          type="submit"
+          disabled={submitting}
+          className="btn-primary w-full sm:w-auto"
+        >
+          {submitting ? "Posting..." : "Post job"}
+        </button>
+      </form>
+    </div>
   );
 }

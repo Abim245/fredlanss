@@ -30,9 +30,9 @@ export default function FundEscrowPanel({ job }) {
   }
 
   return (
-    <div className="bg-white p-4 rounded shadow space-y-3">
+    <div className="card p-5 space-y-3">
       <h2 className="font-semibold">Fund the escrow</h2>
-      <p className="text-sm text-gray-700">
+      <p className="text-sm text-zinc-700">
         You pay the full job price now. The money is held safely and released in
         two stages:
       </p>
@@ -52,7 +52,7 @@ export default function FundEscrowPanel({ job }) {
         </li>
       </ul>
 
-      <p className="text-xs text-gray-500">
+      <p className="text-xs text-zinc-500">
         The final amount is shown on the payment page.
       </p>
 
@@ -63,7 +63,7 @@ export default function FundEscrowPanel({ job }) {
       <button
         onClick={handleFund}
         disabled={submitting}
-        className="bg-blue-600 text-white rounded px-4 py-2 disabled:opacity-50"
+        className="btn-primary"
       >
         {submitting ? "Redirecting to payment..." : "Fund escrow"}
       </button>

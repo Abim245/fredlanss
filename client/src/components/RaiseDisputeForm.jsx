@@ -36,13 +36,13 @@ export default function RaiseDisputeForm({ jobId, onRaised }) {
 
   if (!open) {
     return (
-      <div className="bg-white p-4 rounded shadow flex items-center justify-between gap-4">
-        <p className="text-sm text-gray-700">
+      <div className="card p-5 flex items-center justify-between gap-4">
+        <p className="text-sm text-zinc-700">
           Something wrong with this job that you can't resolve together?
         </p>
         <button
           onClick={() => setOpen(true)}
-          className="border border-red-300 text-red-700 rounded px-4 py-2 text-sm whitespace-nowrap"
+          className="btn-secondary whitespace-nowrap text-red-700"
         >
           Raise a dispute
         </button>
@@ -51,7 +51,7 @@ export default function RaiseDisputeForm({ jobId, onRaised }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="bg-white p-4 rounded shadow space-y-3">
+    <form onSubmit={handleSubmit} className="card p-5 space-y-3">
       <h2 className="font-semibold">Raise a dispute</h2>
 
       <p className="text-sm bg-yellow-50 text-yellow-900 p-3 rounded">
@@ -70,7 +70,7 @@ export default function RaiseDisputeForm({ jobId, onRaised }) {
         onChange={(e) => setReason(e.target.value)}
         required
         rows={5}
-        className="w-full border rounded px-3 py-2"
+        className="input"
       />
 
       <div>
@@ -81,7 +81,7 @@ export default function RaiseDisputeForm({ jobId, onRaised }) {
           onChange={handleFiles}
           className="text-sm"
         />
-        <p className="text-xs text-gray-500 mt-1">
+        <p className="text-xs text-zinc-500 mt-1">
           Evidence is optional: screenshots, documents, agreements. Up to{" "}
           {MAX_FILES} files, {MAX_MB} MB each.
         </p>
@@ -91,7 +91,7 @@ export default function RaiseDisputeForm({ jobId, onRaised }) {
         <button
           type="submit"
           disabled={submitting || Boolean(error)}
-          className="bg-red-600 text-white rounded px-4 py-2 disabled:opacity-50"
+          className="btn-danger"
         >
           {submitting ? "Submitting..." : "Submit dispute"}
         </button>
@@ -99,7 +99,7 @@ export default function RaiseDisputeForm({ jobId, onRaised }) {
           type="button"
           onClick={() => setOpen(false)}
           disabled={submitting}
-          className="border rounded px-4 py-2"
+          className="btn-secondary"
         >
           Cancel
         </button>

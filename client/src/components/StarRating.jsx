@@ -3,7 +3,7 @@ export default function StarRating({ value, onChange, readOnly = false }) {
     <div className="flex gap-1">
       {[1, 2, 3, 4, 5].map((n) => {
         const filled = n <= value;
-        const color = filled ? "text-yellow-500" : "text-gray-300";
+        const color = filled ? "text-yellow-500" : "text-zinc-300";
 
         if (readOnly) {
           return (

@@ -49,16 +49,16 @@ export default function DisputeCard({ dispute, onResolved }) {
   }
 
   return (
-    <div className="bg-white p-4 rounded shadow space-y-3">
+    <div className="card p-5 space-y-3">
       <div className="flex justify-between items-start gap-4">
         <div>
           <Link
             to={`/jobs/${jobId}`}
-            className="font-semibold text-blue-600 underline"
+            className="font-semibold text-brand-700 underline"
           >
             {jobTitle}
           </Link>
-          <p className="text-xs text-gray-500 mt-1">
+          <p className="text-xs text-zinc-500 mt-1">
             Raised by {raisedBy}
             {raisedByRole ? ` (${raisedByRole})` : ""} ·{" "}
             {new Date(dispute.createdAt).toLocaleString()}
@@ -66,14 +66,14 @@ export default function DisputeCard({ dispute, onResolved }) {
         </div>
         <span
           className={`text-xs px-2 py-1 rounded whitespace-nowrap ${
-            isOpen ? "bg-red-100 text-red-800" : "bg-gray-100"
+            isOpen ? "bg-red-100 text-red-800" : "bg-zinc-100"
           }`}
         >
           {isOpen ? "open" : `resolved: ${labelFor(dispute.resolution)}`}
         </span>
       </div>
 
-      <p className="text-sm text-gray-800 whitespace-pre-line">{dispute.reason}</p>
+      <p className="text-sm text-zinc-800 whitespace-pre-line">{dispute.reason}</p>
 
       {evidence.length > 0 && (
         <ul className="text-sm space-y-1">
@@ -87,7 +87,7 @@ export default function DisputeCard({ dispute, onResolved }) {
                   href={url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-blue-600 underline"
+                  className="text-brand-700 underline"
                 >
                   {name}
                 </a>
@@ -119,7 +119,7 @@ export default function DisputeCard({ dispute, onResolved }) {
                     />
                     <span>
                       <span className="font-medium">{o.label}.</span>{" "}
-                      <span className="text-gray-600">{o.help}</span>
+                      <span className="text-zinc-600">{o.help}</span>
                     </span>
                   </label>
                 ))}
@@ -127,14 +127,14 @@ export default function DisputeCard({ dispute, onResolved }) {
               <button
                 onClick={() => setConfirming(true)}
                 disabled={!choice}
-                className="bg-gray-800 text-white rounded px-4 py-2 disabled:opacity-50"
+                className="btn-dark"
               >
                 Review decision
               </button>
             </>
           ) : (
             <div className="space-y-3">
-              <p className="text-sm text-gray-800">
+              <p className="text-sm text-zinc-800">
                 You are about to resolve this dispute as{" "}
                 <strong>{labelFor(choice)}</strong>. Money will move and this
                 cannot be undone.
@@ -143,14 +143,14 @@ export default function DisputeCard({ dispute, onResolved }) {
                 <button
                   onClick={handleResolve}
                   disabled={submitting}
-                  className="bg-red-600 text-white rounded px-4 py-2 disabled:opacity-50"
+                  className="btn-danger"
                 >
                   {submitting ? "Resolving..." : "Confirm and resolve"}
                 </button>
                 <button
                   onClick={() => setConfirming(false)}
                   disabled={submitting}
-                  className="border rounded px-4 py-2"
+                  className="btn-secondary"
                 >
                   Back
                 </button>

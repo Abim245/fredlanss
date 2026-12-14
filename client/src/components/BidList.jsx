@@ -34,20 +34,20 @@ export default function BidList({ jobId }) {
       <h2 className="font-semibold">Bids ({bids.length})</h2>
 
       {bids.length === 0 && (
-        <p className="text-gray-600 text-sm">No bids yet.</p>
+        <p className="text-zinc-600 text-sm">No bids yet.</p>
       )}
 
       {bids.map((bid) => (
-        <div key={bid._id} className="bg-white p-4 rounded shadow">
+        <div key={bid._id} className="card p-5">
           <div className="flex justify-between gap-4">
             <span className="font-medium">
               {bid.freelancer?.name ?? "Freelancer"}
             </span>
-            <span className="text-xs bg-gray-100 px-2 py-1 rounded">
+            <span className="text-xs bg-zinc-100 px-2 py-1 rounded">
               {bid.status}
             </span>
             {bid.freelancer?.rating != null && (
-              <div className="flex items-center gap-2 mt-1 text-xs text-gray-600">
+              <div className="flex items-center gap-2 mt-1 text-xs text-zinc-600">
                 <StarRating
                   value={Math.round(bid.freelancer.rating)}
                   readOnly
@@ -60,11 +60,11 @@ export default function BidList({ jobId }) {
               </div>
             )}
           </div>
-          <p className="text-sm text-gray-700 mt-2">{bid.proposal}</p>
+          <p className="text-sm text-zinc-700 mt-2">{bid.proposal}</p>
           <p className="text-sm mt-2">{formatNaira(bid.proposedPrice)}</p>
 
           {bid.aiScore != null && (
-            <p className="text-xs text-gray-500 mt-2">
+            <p className="text-xs text-zinc-500 mt-2">
               AI score: {bid.aiScore}
               {bid.aiReason ? ` — ${bid.aiReason}` : ""}
             </p>
@@ -73,4 +73,5 @@ export default function BidList({ jobId }) {
       ))}
     </div>
   );
-}
+};
+

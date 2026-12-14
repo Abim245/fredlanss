@@ -86,7 +86,7 @@ export default function NotificationBell() {
     <div className="relative" ref={boxRef}>
       <button
         onClick={() => setOpen(!open)}
-        className="relative px-2 py-1 text-lg"
+        className="relative rounded-full p-2 text-lg hover:bg-zinc-100"
         aria-label={`Notifications, ${unread} unread`}
       >
         🔔
@@ -98,26 +98,26 @@ export default function NotificationBell() {
       </button>
 
       {open && (
-        <div className="absolute right-0 mt-2 w-80 max-h-96 overflow-y-auto bg-white rounded shadow-lg border z-10">
+        <div className="fixed inset-x-4 top-[4.5rem] z-40 max-h-96 overflow-y-auto rounded-2xl border border-zinc-200 bg-white shadow-xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-96">
           {error && items.length === 0 && (
             <p className="p-3 text-sm text-red-600">
               Couldn't load notifications.
             </p>
           )}
           {!error && items.length === 0 && (
-            <p className="p-3 text-sm text-gray-500">No notifications yet.</p>
+            <p className="p-3 text-sm text-zinc-500">No notifications yet.</p>
           )}
 
           {items.map((n) => (
             <button
               key={n._id}
               onClick={() => handleClick(n)}
-              className={`block w-full text-left p-3 border-b last:border-b-0 hover:bg-gray-50 ${
-                n.isRead ? "" : "bg-blue-50"
+              className={`block w-full text-left p-3 border-b last:border-b-0 hover:bg-zinc-50 ${
+                n.isRead ? "" : "bg-brand-50"
               }`}
             >
-              <p className="text-sm text-gray-900">{n.message}</p>
-              <p className="text-xs text-gray-500 mt-1">
+              <p className="text-sm text-zinc-900">{n.message}</p>
+              <p className="text-xs text-zinc-500 mt-1">
                 {new Date(n.createdAt).toLocaleString()}
               </p>
             </button>

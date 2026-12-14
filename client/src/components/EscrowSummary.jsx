@@ -24,13 +24,13 @@ export default function EscrowSummary({ jobId }) {
   }, [jobId]);
 
   if (error) return <p className="text-sm text-red-600">{error}</p>;
-  if (!escrow) return <p className="text-sm text-gray-500">Loading escrow...</p>;
+  if (!escrow) return <p className="text-sm text-zinc-500">Loading escrow...</p>;
 
   return (
-    <div className="bg-white p-4 rounded shadow space-y-2">
+    <div className="card p-5 space-y-2">
       <div className="flex justify-between items-center">
         <h2 className="font-semibold">Escrow</h2>
-        <span className="text-xs bg-gray-100 px-2 py-1 rounded">
+        <span className="text-xs bg-zinc-100 px-2 py-1 rounded">
           {escrow.status?.replaceAll("_", " ")}
         </span>
       </div>
@@ -48,7 +48,7 @@ export default function EscrowSummary({ jobId }) {
           <span>{formatNaira(escrow.remainingAmount)}</span>
         </li>
         {escrow.platformFee != null && (
-          <li className="flex justify-between text-gray-600">
+          <li className="flex justify-between text-zinc-600">
             <span>Platform fee</span>
             <span>{formatNaira(escrow.platformFee)}</span>
           </li>

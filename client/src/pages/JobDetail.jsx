@@ -13,6 +13,8 @@ import ReviewPanel from "../components/ReviewPanel";
 import SubmissionCard from "../components/SubmissionCard";
 import RaiseDisputeForm from "../components/RaiseDisputeForm";
 import ReviewForm from "../components/ReviewForm";
+import StatusBadge from "../components/StatusBadge";
+import MoneyBar from "../components/MoneyBar";
 
 const ESCROW_STATUSES = [
   "in_progress",
@@ -58,7 +60,7 @@ export default function JobDetail() {
     return (
       <div className="space-y-2">
         <p className="text-red-600">{error}</p>
-        <Link to="/jobs" className="text-blue-600 underline text-sm">
+        <Link to="/jobs" className="text-brand-700 underline text-sm">
           Back to jobs
         </Link>
       </div>
@@ -90,39 +92,50 @@ export default function JobDetail() {
   const otherName = isOwner ? job.selectedFreelancer?.name : job.client?.name;
 
   return (
-    <div className="space-y-6">
-      <Link to="/jobs" className="text-blue-600 underline text-sm">
+    <div className="mx-auto max-w-3xl space-y-6">
+      <Link to="/jobs" className="text-brand-700 underline text-sm">
         ← Back to jobs
       </Link>
 
-      <div className="bg-white p-6 rounded-lg shadow space-y-3">
-        <h1 className="text-2xl font-semibold">{job.title}</h1>
+      <div className="card space-y-5 p-5 sm:p-7">
+  <div className="flex flex-wrap items-start justify-between gap-3">
+    <h1 className="text-2xl font-bold tracking-tight text-zinc-900 sm:text-3xl">{job.title}</h1>
+    <StatusBadge status={job.status} />
+  </div>
 
-        <StatusBanner status={job.status} role={user.role} />
+  <StatusBanner status={job.status} role={user.role} />
 
-        <div className="text-sm text-gray-700 flex flex-wrap gap-x-6 gap-y-1">
-          <span>Price: {formatNaira(job.price)}</span>
-          <span>Category: {job.category}</span>
-          {job.deadline && (
-            <span>Due {new Date(job.deadline).toLocaleDateString()}</span>
-          )}
-        </div>
+  <dl className="grid grid-cols-2 gap-4 border-y border-zinc-200 py-4 sm:grid-cols-3">
+    <div>
+      <dt className="text-sm text-zinc-500">Budget</dt>
+      <dd className="mt-0.5 text-lg font-semibold tabular-nums">{formatNaira(job.price)}</dd>
+    </div>
+    <div>
+      <dt className="text-sm text-zinc-500">Category</dt>
+      <dd className="mt-0.5 font-medium">{job.category}</dd>
+    </div>
+    <div className="col-span-2 sm:col-span-1">
+      <dt className="text-sm text-zinc-500">Deadline</dt>
+      <dd className="mt-0.5 font-medium">
+        {job.deadline ? new Date(job.deadline).toLocaleDateString() : "Not set"}
+      </dd>
+    </div>
+  </dl>
 
-        {job.skillsRequired?.length > 0 && (
-          <div className="flex flex-wrap gap-2">
-            {job.skillsRequired.map((skill) => (
-              <span
-                key={skill}
-                className="text-xs bg-gray-100 px-2 py-1 rounded"
-              >
-                {skill}
-              </span>
-            ))}
-          </div>
-        )}
+  <MoneyBar status={job.status} />
 
-        <p className="whitespace-pre-line text-gray-800">{job.description}</p>
-      </div>
+  {job.skillsRequired?.length > 0 && (
+    <div className="flex flex-wrap gap-2">
+      {job.skillsRequired.map((skill) => (
+        <span key={skill} className="rounded-full bg-zinc-100 px-3 py-1 text-xs font-medium text-zinc-700">
+          {skill}
+        </span>
+      ))}
+    </div>
+  )}
+
+  <p className="max-w-prose whitespace-pre-line leading-relaxed text-zinc-800">{job.description}</p>
+</div>
 
       {user.role === "freelancer" && job.status === "open" && (
         <BidForm jobId={job._id} />

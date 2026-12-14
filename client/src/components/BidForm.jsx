@@ -41,7 +41,7 @@ export default function BidForm({ jobId }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="bg-white p-4 rounded shadow space-y-3">
+    <form onSubmit={handleSubmit} className="card p-5 space-y-3">
       <h2 className="font-semibold">Send a bid</h2>
 
       {error && (
@@ -54,7 +54,7 @@ export default function BidForm({ jobId }) {
         onChange={(e) => setProposal(e.target.value)}
         required
         rows={4}
-        className="w-full border rounded px-3 py-2"
+        className="input"
       />
       <input
         type="number"
@@ -64,12 +64,12 @@ export default function BidForm({ jobId }) {
         value={price}
         onChange={(e) => setPrice(e.target.value)}
         required
-        className="w-full border rounded px-3 py-2"
+        className="input"
       />
       <button
         type="submit"
         disabled={submitting}
-        className="bg-blue-600 text-white rounded px-4 py-2 disabled:opacity-50"
+        className="btn-primary"
       >
         {submitting ? "Sending..." : "Send bid"}
       </button>

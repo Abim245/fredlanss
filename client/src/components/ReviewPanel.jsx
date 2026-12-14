@@ -26,7 +26,7 @@ export default function ReviewPanel({ job, submission, onDone }) {
     <div className="space-y-4">
       <SubmissionCard submission={submission} />
 
-      <div className="bg-white p-4 rounded shadow space-y-3">
+      <div className="card p-5 space-y-3">
         <h2 className="font-semibold">Review the work</h2>
 
         {error && (
@@ -37,13 +37,13 @@ export default function ReviewPanel({ job, submission, onDone }) {
           <div className="flex gap-3">
             <button
               onClick={() => setMode("confirmApprove")}
-              className="bg-green-600 text-white rounded px-4 py-2"
+              className="btn-primary"
             >
               Approve work
             </button>
             <button
               onClick={() => setMode("requestChanges")}
-              className="border rounded px-4 py-2"
+              className="btn-secondary"
             >
               Request changes
             </button>
@@ -52,7 +52,7 @@ export default function ReviewPanel({ job, submission, onDone }) {
 
         {mode === "confirmApprove" && (
           <div className="space-y-3">
-            <p className="text-sm text-gray-800">
+            <p className="text-sm text-zinc-800">
               Approving releases the remaining 80% of the payment to the
               freelancer. This cannot be undone. Are you sure the work is
               complete?
@@ -61,14 +61,14 @@ export default function ReviewPanel({ job, submission, onDone }) {
               <button
                 onClick={() => run(() => approveWork(job._id))}
                 disabled={submitting}
-                className="bg-green-600 text-white rounded px-4 py-2 disabled:opacity-50"
+                className="btn-primary"
               >
                 {submitting ? "Approving..." : "Yes, approve and release"}
               </button>
               <button
                 onClick={() => setMode("idle")}
                 disabled={submitting}
-                className="border rounded px-4 py-2"
+                className="btn-secondary"
               >
                 Cancel
               </button>
@@ -83,20 +83,20 @@ export default function ReviewPanel({ job, submission, onDone }) {
               value={feedback}
               onChange={(e) => setFeedback(e.target.value)}
               rows={4}
-              className="w-full border rounded px-3 py-2"
+              className="input"
             />
             <div className="flex gap-3">
               <button
                 onClick={() => run(() => requestRevision(job._id, feedback.trim()))}
                 disabled={submitting || !feedback.trim()}
-                className="bg-blue-600 text-white rounded px-4 py-2 disabled:opacity-50"
+                className="btn-primary"
               >
                 {submitting ? "Sending..." : "Send feedback"}
               </button>
               <button
                 onClick={() => setMode("idle")}
                 disabled={submitting}
-                className="border rounded px-4 py-2"
+                className="btn-secondary"
               >
                 Cancel
               </button>

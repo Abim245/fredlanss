@@ -42,7 +42,7 @@ export default function StatusBanner({ status, role }) {
   if (!text) return null;
 
   return (
-    <div className="bg-blue-50 text-blue-900 text-sm p-3 rounded">
+    <div className="bg-brand-50 text-brand-900 text-sm p-3 rounded">
       <span className="font-medium">{status.replaceAll("_", " ")}:</span> {text}
     </div>
   );

@@ -1,20 +1,21 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {useAuth} from "../hooks/useAuth";
+import AuthLayout from "../components/AuthLayout";
+import Field from "../components/Field";
+
+const ROLES = [
+  { value: "client", title: "I want to hire", hint: "Post jobs and pay through escrow" },
+  { value: "freelancer", title: "I want to work", hint: "Bid on jobs and get paid securely" },
+];
 
 export default function Register() {
   const { register } = useAuth();
   const navigate = useNavigate();
-  const [form, setForm] = useState({
-    name: "",
-    email: "",
-    password: "",
-    role: "client",
-  });
+  const [form, setForm] = useState({ name: "", email: "", password: "", role: "client" });
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
-  // One handler for all fields: the input's "name" tells us which key to update
   function handleChange(e) {
     setForm({ ...form, [e.target.name]: e.target.value });
   }
@@ -27,79 +28,75 @@ export default function Register() {
       await register(form);
       navigate("/dashboard");
     } catch (err) {
-      setError(
-        err.response?.data?.message || "Could not register. Please try again."
-      );
+      setError(err.response?.data?.message || "Could not create your account. Please try again.");
     } finally {
       setSubmitting(false);
     }
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
-      <form
-        onSubmit={handleSubmit}
-        className="w-full max-w-sm bg-white p-6 rounded-lg shadow space-y-4"
-      >
-        <h1 className="text-2xl font-semibold">Create account</h1>
-
+    <AuthLayout title="Create your account" subtitle="It takes a minute. Choose how you'll use the platform.">
+      <form onSubmit={handleSubmit} className="space-y-5">
         {error && (
-          <p className="text-sm text-red-600 bg-red-50 p-2 rounded">{error}</p>
+          <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
+            {error}
+          </p>
         )}
 
-        <input
-          name="name"
-          placeholder="Full name"
-          value={form.name}
-          onChange={handleChange}
-          required
-          className="w-full border rounded px-3 py-2"
-        />
-        <input
-          name="email"
-          type="email"
-          placeholder="Email"
-          value={form.email}
-          onChange={handleChange}
-          required
-          className="w-full border rounded px-3 py-2"
-        />
-        <input
-          name="password"
-          type="password"
-          placeholder="Password (min 8 characters)"
-          value={form.password}
-          onChange={handleChange}
-          required
-          minLength={8}
-          className="w-full border rounded px-3 py-2"
-        />
+        <div className="grid gap-3 sm:grid-cols-2">
+          {ROLES.map((r) => {
+            const selected = form.role === r.value;
+            return (
+              <button
+                key={r.value}
+                type="button"
+                aria-pressed={selected}
+                onClick={() => setForm({ ...form, role: r.value })}
+                className={`rounded-xl border p-3.5 text-left transition-colors ${
+                  selected
+                    ? "border-brand-600 bg-brand-50 ring-2 ring-brand-600/20"
+                    : "border-zinc-300 bg-white hover:border-zinc-400"
+                }`}
+              >
+                <p className="text-sm font-semibold text-zinc-900">{r.title}</p>
+                <p className="mt-0.5 text-xs text-zinc-500">{r.hint}</p>
+              </button>
+            );
+          })}
+        </div>
 
-        <select
-          name="role"
-          value={form.role}
-          onChange={handleChange}
-          className="w-full border rounded px-3 py-2"
-        >
-          <option value="client">I want to hire (Client)</option>
-          <option value="freelancer">I want to work (Freelancer)</option>
-        </select>
+        <Field label="Full name">
+          <input name="name" value={form.name} onChange={handleChange} required autoComplete="name" className="input" />
+        </Field>
 
-        <button
-          type="submit"
-          disabled={submitting}
-          className="w-full bg-blue-600 text-white rounded py-2 disabled:opacity-50"
-        >
-          {submitting ? "Creating account..." : "Register"}
+        <Field label="Email">
+          <input name="email" type="email" value={form.email} onChange={handleChange} required autoComplete="email" className="input" />
+        </Field>
+
+        <Field label="Password" hint="At least 8 characters.">
+          <input
+            name="password"
+            type="password"
+            value={form.password}
+            onChange={handleChange}
+            required
+            minLength={8}
+            autoComplete="new-password"
+            className="input"
+          />
+        </Field>
+
+        <button type="submit" disabled={submitting} className="btn-primary w-full">
+          {submitting ? "Creating account..." : "Create account"}
         </button>
-
-        <p className="text-sm text-gray-600">
-          Already have an account?{" "}
-          <Link to="/login" className="text-blue-600 underline">
-            Log in
-          </Link>
-        </p>
       </form>
-    </div>
+
+      <p className="mt-6 text-sm text-zinc-600">
+        Already have an account?{" "}
+        <Link to="/login" className="font-medium text-brand-700 underline">
+          Log in
+        </Link>
+      </p>
+    </AuthLayout>
   );
 }

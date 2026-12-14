@@ -42,12 +42,12 @@ export default function AdminDisputes() {
   const openCount = disputes.filter((d) => d.status === "open").length;
 
   return (
-    <div className="space-y-4">
+    <div className="mx-auto max-w-3xl space-y-4">
       <h1 className="text-2xl font-semibold">Disputes</h1>
-      <p className="text-sm text-gray-600">{openCount} waiting for a decision</p>
+      <p className="text-sm text-zinc-600">{openCount} waiting for a decision</p>
 
       {sorted.length === 0 && (
-        <p className="text-gray-600">No disputes. All quiet.</p>
+        <p className="text-zinc-600">No disputes. All quiet.</p>
       )}
 
       {sorted.map((d) => (

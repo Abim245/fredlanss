@@ -1,7 +1,7 @@
 import { Routes, Route, Navigate } from "react-router-dom";
-import { Login } from "./pages/Login";
+import  Login  from "./pages/Login";
 import Register from "./pages/Register";
-import { Dashboard } from "./pages/Dashboard";
+import  Dashboard  from "./pages/Dashboard";
 import Jobs from "./pages/Jobs";
 import PostJob from "./pages/PostJob";
 import Layout from "./components/Layout";
