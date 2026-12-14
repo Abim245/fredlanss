@@ -18,7 +18,7 @@ export const register = async (req, res) => {
     user.password = await bcrypt.hash(password, 10);
     await user.save();
 
-    const accessToken = jwt.sign({ userId: user._id }, process.env.JWT_SECRET, { expiresIn: '1h' });
+    const accessToken = jwt.sign({ userId: user._id }, process.env.JWT_ACCESS_SECRET, { expiresIn: '1h' });
     const refreshToken = jwt.sign({ userId: user._id }, process.env.JWT_REFRESH_SECRET, { expiresIn: '7d' });
     user.refreshToken = refreshToken;
     await user.save();
@@ -52,7 +52,7 @@ export const login = async (req, res) => {
     if (!user || !user.password) {
         return res.status(401).json({ error: 'Invalid credentials' });
     }
-    const accessToken = jwt.sign({ userId: user._id }, process.env.JWT_SECRET, { expiresIn: '1h' });
+    const accessToken = jwt.sign({ userId: user._id }, process.env.JWT_ACCESS_SECRET, { expiresIn: '1h' });
     const refreshToken = jwt.sign({ userId: user._id }, process.env.JWT_REFRESH_SECRET, { expiresIn: '7d' });
     user.refreshToken = refreshToken;
     await user.save();
@@ -78,7 +78,7 @@ export const refreshToken = async (req, res) => {
             return res.status(403).json({ error: 'Invalid refresh token' });
         }
 
-        const accessToken = jwt.sign({ userId: user._id }, process.env.JWT_SECRET, { expiresIn: '1h' });
+        const accessToken = jwt.sign({ userId: user._id }, process.env.JWT_ACCESS_SECRET, { expiresIn: '1h' });
         const newRefreshToken = jwt.sign({ userId: user._id }, process.env.JWT_REFRESH_SECRET, { expiresIn: '7d' });
 
         user.refreshToken = newRefreshToken;

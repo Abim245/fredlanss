@@ -1,19 +1,12 @@
-import http from 'http';
-import app from './app.js';
-import { env } from './config/env.js';
-import { connectDB } from './config/db.js';
-
-async function start() {
-  await connectDB();
-
-  const server = http.createServer(app);
-
-  server.listen(env.port, () =>
-    console.log(`Server running on port ${env.port}`)
-  );
-}
-
-start().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+import "./config/env.js";            // must stay the FIRST import (loads .env)
+import http from "http";
+import app from "./app.js";
+import connectDB from "./config/db.js";
+import { initSocket } from "./socket.js";
+import { startScheduler } from "./jobs/scheduler.js";
+console.log("JWT secrets set:", !!process.env.JWT_ACCESS_SECRET, !!process.env.JWT_REFRESH_SECRET);
+await connectDB();
+const server = http.createServer(app);   // Socket.IO needs the http server, not just `app`
+initSocket(server);
+startScheduler();
+server.listen(process.env.PORT || 5000, () => console.log("Server running"));
