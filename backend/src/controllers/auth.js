@@ -2,6 +2,9 @@ import User from '../models/User.js';
 import jwt from 'jsonwebtoken';
 import bcrypt from 'bcryptjs';
 import { validationResult } from 'express-validator';
+import asyncHandler from "../utils/asyncHandler.js";
+import AppError from "../utils/AppError.js";
+
 export const register = async (req, res) => {
     const {name, email, password, role} = req.body;
     const errors = validationResult(req);
@@ -113,3 +116,41 @@ export const logout = async (req, res) => {
         return res.status(403).json({ error: 'Invalid or expired refresh token' });
     }
 }
+
+
+// GET /api/auth/me
+export const getMe = asyncHandler(async (req, res) => {
+  res.json({ success: true, user: req.user });
+});
+
+// PATCH /api/auth/profile
+// Only these fields can be changed. Never spread req.body into the update,
+// or someone could send { "role": "admin" }.
+export const updateProfile = asyncHandler(async (req, res) => {
+  const { name, bio, skills, bidRange } = req.body;
+  const update = {};
+
+  if (name !== undefined) update.name = String(name).trim();
+  if (bio !== undefined) update.bio = String(bio);
+
+  if (skills !== undefined) {
+    if (!Array.isArray(skills)) throw new AppError("skills must be an array", 400);
+    // lowercase so "React" and "react" match during job matching
+    update.skills = [...new Set(skills.map((s) => String(s).trim().toLowerCase()).filter(Boolean))];
+  }
+
+  if (bidRange !== undefined) {
+    const min = Number(bidRange?.min);
+    const max = Number(bidRange?.max);
+    if (!Number.isInteger(min) || !Number.isInteger(max) || min <= 0 || max < min) {
+      throw new AppError("bidRange needs whole numbers (in kobo) with 0 < min <= max", 400);
+    }
+    update.bidRange = { min, max };
+  }
+
+  const user = await User.findByIdAndUpdate(req.user._id, update, {
+    new: true,
+    runValidators: true,
+  });
+  res.json({ success: true, user });
+});
