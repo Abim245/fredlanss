@@ -11,6 +11,8 @@ export const protect = asyncHandler(async (req, res, next) => {
   let payload;
   try {
     payload = jwt.verify(header.split(" ")[1], process.env.JWT_ACCESS_SECRET);
+    console.log("Decoded JWT payload:", payload);
+    console.log("User ID from token:", payload.userId);
   } catch (err) {
     throw new AppError(
       err.name === "TokenExpiredError" ? "Token expired" : "Invalid token",
@@ -19,7 +21,7 @@ export const protect = asyncHandler(async (req, res, next) => {
   }
 
   // Load the user every time so deleted/banned users stop working immediately.
-  const user = await User.findById(payload.id); // payload.id: whatever you put in generateTokens
+  const user = await User.findById(payload.userId); // payload.id: whatever you put in generateTokens
   if (!user) throw new AppError("User no longer exists", 401);
 
   req.user = user;
