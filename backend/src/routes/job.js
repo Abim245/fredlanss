@@ -1,15 +1,35 @@
 import { Router } from "express";
 import { protect, authorize } from "../middleware/auth.js";
-import { createJob , listJobs, getJob, updateJob, cancelJob, selectNow} from "../controllers/jobs.js";
+import upload from "../middleware/upload.js";
+
+// Change each path to your real file name, e.g. "../controllers/jobs.js"
+import { createJob, listJobs, getJob, updateJob, cancelJob, selectNow } from "../controllers/jobs.js";
+import { placeBid, listBids } from "../controllers/bid.js";
+import { submitWork, getSubmission, approveWork, requestRevision } from "../controllers/submission.js";
+import { raiseDispute } from "../controllers/dispute.js";
+import { sendMessage, listMessages } from "../controllers/message.js";
+import { createReview } from "../controllers/review.js";
 
 const router = Router();
-router.use(protect);
+router.use(protect); // every job route needs a logged-in user
 
-router.post("/", authorize("client"), createJob);
-router.get("/", listJobs);
-router.get("/:jobId", getJob);
-router.put("/:jobId", authorize("client"), updateJob);
-router.delete("/:jobId", authorize("client"), cancelJob);
-router.post("/:jobId/select-now", authorize("client"), selectNow);
+router.route("/").post(authorize("client"), createJob).get(listJobs);
+router.route("/:id").get(getJob).patch(authorize("client"), updateJob);
+router.post("/:id/cancel", authorize("client"), cancelJob);
+router.post("/:id/select", authorize("client", "admin"), selectNow);
+
+router.route("/:id/bids")
+  .post(authorize("freelancer"), placeBid)
+  .get(authorize("client", "admin"), listBids);
+
+router.post("/:id/submit", authorize("freelancer"), upload.array("files", 5), submitWork);
+router.get("/:id/submission", getSubmission);
+router.post("/:id/approve", authorize("client"), approveWork);
+router.post("/:id/request-revision", authorize("client"), requestRevision);
+
+router.post("/:id/dispute", authorize("client", "freelancer"), raiseDispute);
+
+router.route("/:id/messages").get(listMessages).post(sendMessage);
+router.post("/:id/reviews", authorize("client", "freelancer"), createReview);
 
 export default router;
