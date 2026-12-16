@@ -4,7 +4,7 @@ import asyncHandler from "../utils/asyncHandler.js";
 import { requireFields } from "../utils/validate.js";
 import { getJobOrThrow, sameId, isParticipant } from "../utils/jobAccess.js";
 import { setJobStatus } from "../utils/stateMachine.js";
-import { uploadBuffer } from "../utils/cloudinary.js";
+import { uploadBuffer } from "../utils/Cloudinary.js";
 import { notify } from "../services/notificationService.js";
 import { completeJob } from "../services/escrowService.js";
 
