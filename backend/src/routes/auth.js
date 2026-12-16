@@ -7,7 +7,7 @@ router.post("/register", register);
 router.post("/login", login);
 router.post("/refresh", refreshToken);
 router.get("/me", protect, getMe);
-router.put("/me", protect, updateProfile);
+router.put("/profile", protect, updateProfile);
 router.post("/logout", logout);
 
 export default router;
