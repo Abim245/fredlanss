@@ -6,20 +6,16 @@ import { requireFields, assertObjectId } from "../utils/validate.js";
 import { getJobOrThrow, isParticipant, sameId } from "../utils/jobAccess.js";
 import { openDispute, resolveDispute } from "../services/escrowService.js";
 import { notify, notifyMany } from "../services/notificationService.js";
-
+import { uploadBuffer } from "../utils/Cloudinary.js";
 // POST /api/jobs/:id/dispute   (client or selected freelancer) { reason, evidence? }
 export const raiseDispute = asyncHandler(async (req, res) => {
   requireFields(req.body, ["reason"]);
   const job = await getJobOrThrow(req.params.id);
   if (!isParticipant(job, req.user)) throw new AppError("You are not part of this job", 403);
-
-  const dispute = await openDispute({
-    job,
-    userId: req.user._id,
-    reason: req.body.reason,
-    evidence: Array.isArray(req.body.evidence) ? req.body.evidence : [],
-  });
-
+  const evidence = await Promise.all(
+      (req.files || []).map(async (f) => (await uploadBuffer(f.buffer, `fredlanss/disputes/${job._id}`)).secure_url)
+    );
+  const dispute = await openDispute({ job, userId: req.user._id, reason: req.body.reason, evidence });
   const other = sameId(job.client, req.user) ? job.selectedFreelancer : job.client;
   const admins = await User.find({ role: "admin" }).select("_id");
   await notify(other, { type: "dispute_opened", message: `A dispute was opened on "${job.title}". Payments are frozen.`, job: job._id, email: true });

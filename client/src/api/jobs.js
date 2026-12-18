@@ -25,3 +25,24 @@ export async function placeBid(jobId, payload) {
   const res = await api.post(`/jobs/${jobId}/bids`, payload);
   return res.data.bid ?? res.data;
 }
+
+export async function selectFreelancer(jobId) {
+  const res = await api.post(`/jobs/${jobId}/select`);
+  return res.data.result ?? res.data;
+}
+export async function cancelJob(jobId) {
+  const res = await api.post(`/jobs/${jobId}/cancel`);
+  return res.data.job ?? res.data;
+}
+export async function getSubmission(jobId) {
+  const res = await api.get(`/jobs/${jobId}/submission`);
+  return res.data.submission ?? null;
+}
+export async function getMessages(jobId) {
+  const res = await api.get(`/jobs/${jobId}/messages`);
+  return res.data.messages ?? [];
+}
+export async function sendMessage(jobId, text) {
+  const res = await api.post(`/jobs/${jobId}/messages`, { text });
+  return res.data.message ?? res.data;
+}

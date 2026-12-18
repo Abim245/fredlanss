@@ -15,7 +15,6 @@ const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:5173")
   .filter(Boolean);
 
 app.use(cors({ origin: allowedOrigins, credentials: true }));
-app.use(express.json());
 app.use(morgan('dev'));
 app.use(express.json({ verify: (req, res, buf) => { req.rawBody = buf; } }));
 

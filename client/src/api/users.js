@@ -8,6 +8,6 @@ export async function getUser(id) {
 }
 
 export async function updateProfile(payload) {
-  const res = await api.patch("/users/profile", payload);
+  const res = await api.patch("/auth/profile", payload);
   return res.data.user ?? res.data;
 }

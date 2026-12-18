@@ -14,3 +14,8 @@ export async function getEscrow(jobId) {
   const res = await api.get(`/escrow/${jobId}`);
   return res.data.escrow ?? res.data;
 }
+
+export async function verifyPayment(reference) {
+  const res = await api.get(`/escrow/verify/${encodeURIComponent(reference)}`);
+  return res.data.result;
+}

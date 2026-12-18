@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { getEscrow } from "../api/escrow";
+import { getEscrow, verifyPayment } from "../api/escrow";
 
 const PAID = ["funded", "initial_released", "completed"];
 const MAX_ATTEMPTS = 10;
@@ -19,10 +19,11 @@ export default function PaymentCallback() {
     let cancelled = false;
     let attempts = 0;
     let timer;
-
+        
     async function check() {
       attempts += 1;
       try {
+        if (reference) await verifyPayment(reference); // funds the escrow if the webhook hasn't yet; safe to repeat
         const escrow = await getEscrow(jobId);
         if (cancelled) return;
         if (PAID.includes(escrow.status)) {

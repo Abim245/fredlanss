@@ -64,9 +64,13 @@ export const listJobs = asyncHandler(async (req, res) => {
   if (req.query.status && role !== "freelancer") filter.status = req.query.status;
 
   const [jobs, total] = await Promise.all([
-    Job.find(filter).sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit),
-    Job.countDocuments(filter),
-  ]);
+  Job.find(filter)
+    .sort({ createdAt: -1 })
+    .skip((page - 1) * limit)
+    .limit(limit)
+    .populate("client", "name"),
+  Job.countDocuments(filter),
+]);
   res.json({ success: true, page, limit, total, jobs });
 });
 

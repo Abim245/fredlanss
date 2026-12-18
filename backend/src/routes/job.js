@@ -27,8 +27,7 @@ router.get("/:id/submission", getSubmission);
 router.post("/:id/approve", authorize("client"), approveWork);
 router.post("/:id/request-revision", authorize("client"), requestRevision);
 
-router.post("/:id/dispute", authorize("client", "freelancer"), raiseDispute);
-
+router.post("/:id/dispute", authorize("client", "freelancer"), upload.array("evidence", 5), raiseDispute);
 router.route("/:id/messages").get(listMessages).post(sendMessage);
 router.post("/:id/reviews", authorize("client", "freelancer"), createReview);
 
