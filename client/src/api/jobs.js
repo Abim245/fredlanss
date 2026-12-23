@@ -26,10 +26,6 @@ export async function placeBid(jobId, payload) {
   return res.data.bid ?? res.data;
 }
 
-export async function selectFreelancer(jobId) {
-  const res = await api.post(`/jobs/${jobId}/select`);
-  return res.data.result ?? res.data;
-}
 export async function cancelJob(jobId) {
   const res = await api.post(`/jobs/${jobId}/cancel`);
   return res.data.job ?? res.data;
@@ -45,4 +41,19 @@ export async function getMessages(jobId) {
 export async function sendMessage(jobId, text) {
   const res = await api.post(`/jobs/${jobId}/messages`, { text });
   return res.data.message ?? res.data;
+}
+// ADD to src/api/jobs.js (and replace any selectFreelancer you added before)
+export async function selectFreelancer(jobId) {
+  const res = await api.post(`/jobs/${jobId}/select`);
+  return res.data.job;
+}
+
+export async function getMyBid(jobId) {
+  const res = await api.get(`/jobs/${jobId}/my-bid`);
+  return res.data.bid ?? null;
+}
+
+export async function getMyBids() {
+  const res = await api.get("/bids/mine");
+  return res.data.bids ?? [];
 }

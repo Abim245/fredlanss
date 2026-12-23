@@ -3,21 +3,9 @@ import { Link } from "react-router-dom";
 import { resolveDispute } from "../api/disputes";
 
 const OUTCOMES = [
-  {
-    value: "full_refund",
-    label: "Full refund",
-    help: "All held money goes back to the client.",
-  },
-  {
-    value: "split",
-    label: "Split",
-    help: "The held money is divided between both sides.",
-  },
-  {
-    value: "full_release",
-    label: "Full release",
-    help: "All held money goes to the freelancer.",
-  },
+  { value: "full_refund", label: "Refund the client in full" },
+  { value: "split", label: "Split the held payment" },
+  { value: "full_release", label: "Pay the freelancer in full" },
 ];
 
 const labelFor = (value) => OUTCOMES.find((o) => o.value === value)?.label ?? value;
@@ -27,7 +15,7 @@ export default function DisputeCard({ dispute, onResolved }) {
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
-
+  const [percent, setPercent] = useState("50");
  
   const jobId = dispute.job?._id ?? dispute.job;
   const jobTitle = dispute.job?.title ?? "View job";
@@ -40,7 +28,10 @@ export default function DisputeCard({ dispute, onResolved }) {
     setError("");
     setSubmitting(true);
     try {
-      await resolveDispute(dispute._id, choice);
+      await resolveDispute(dispute._id, {
+        resolution: choice,
+        ...(choice === "split" && { clientPercent: Number(percent) }),
+      });      
       onResolved(); 
     } catch (err) {
       setError(err.response?.data?.message || "Could not resolve this dispute.");
@@ -96,7 +87,20 @@ export default function DisputeCard({ dispute, onResolved }) {
           })}
         </ul>
       )}
-
+      {choice === "split" && (
+      <label className="block text-sm">
+      Percent of the held payment that goes back to the client
+      <input
+      type="number"
+      min="1"
+      max="99"
+      value={percent}
+      onChange={(e) => setPercent(e.target.value)}
+      className="border rounded px-2 py-1 ml-2 w-20"
+      />
+      %
+      </label>
+      )}
       {isOpen && (
         <div className="border-t pt-3 space-y-3">
           {error && (

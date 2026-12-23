@@ -10,7 +10,7 @@ import JobDetail from "./pages/JobDetail";
 import PaymentCallback from "./pages/PaymentCallback";
 import Profile from "./pages/Profile";
 import AdminDisputes from "./pages/AdminDisputes";
-
+import Wallet from "./pages/Wallet";
 function App() {
   return (
     <Routes>
@@ -50,6 +50,14 @@ function App() {
           element={
             <ProtectedRoute roles={["admin"]}>
               <AdminDisputes />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/wallet"
+          element={
+            <ProtectedRoute roles={["freelancer"]}>
+              <Wallet />
             </ProtectedRoute>
           }
         />

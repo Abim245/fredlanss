@@ -4,7 +4,7 @@ import upload from "../middleware/upload.js";
 
 // Change each path to your real file name, e.g. "../controllers/jobs.js"
 import { createJob, listJobs, getJob, updateJob, cancelJob, selectNow } from "../controllers/jobs.js";
-import { placeBid, listBids } from "../controllers/bid.js";
+import { placeBid, listBids, getMyBid } from "../controllers/bid.js";
 import { submitWork, getSubmission, approveWork, requestRevision } from "../controllers/submission.js";
 import { raiseDispute } from "../controllers/dispute.js";
 import { sendMessage, listMessages } from "../controllers/message.js";
@@ -21,7 +21,7 @@ router.post("/:id/select", authorize("client", "admin"), selectNow);
 router.route("/:id/bids")
   .post(authorize("freelancer"), placeBid)
   .get(authorize("client", "admin"), listBids);
-
+router.get("/:id/my-bid", authorize("freelancer"), getMyBid);
 router.post("/:id/submit", authorize("freelancer"), upload.array("files", 5), submitWork);
 router.get("/:id/submission", getSubmission);
 router.post("/:id/approve", authorize("client"), approveWork);

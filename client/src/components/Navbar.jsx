@@ -14,6 +14,7 @@ export default function Navbar() {
     ...(user.role === "client" ? [{ to: "/jobs/new", label: "Post a job" }] : []),
     ...(user.role === "freelancer" ? [{ to: "/profile", label: "My profile" }] : []),
     ...(user.role === "admin" ? [{ to: "/admin/disputes", label: "Disputes" }] : []),
+    ...(user.role === "freelancer" ? [{ to: "/wallet", label: "Wallet" }] : []),
   ];
 
   const initials = user.name

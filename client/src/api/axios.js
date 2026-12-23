@@ -22,8 +22,7 @@ function refreshAccessToken() {
   if (!refreshPromise) {
     
 
-    refreshPromise = axios
-      .post(`${import.meta.env.VITE_API_URL}/auth/refresh`, null, {
+    refreshPromise = axios.post(`${api.defaults.baseURL}/auth/refresh`, null, {
         withCredentials: true,
       })
       .then((res) => {

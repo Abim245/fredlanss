@@ -15,7 +15,9 @@ import RaiseDisputeForm from "../components/RaiseDisputeForm";
 import ReviewForm from "../components/ReviewForm";
 import StatusBadge from "../components/StatusBadge";
 import MoneyBar from "../components/MoneyBar";
-
+import CloseBiddingPanel from "../components/CloseBiddingPanel";
+import BidResults from "../components/BidResult";
+import MyBidStatus from "../components/MybidStatus";
 const ESCROW_STATUSES = [
   "in_progress",
   "submitted",

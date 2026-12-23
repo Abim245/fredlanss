@@ -74,24 +74,37 @@ export const listJobs = asyncHandler(async (req, res) => {
   res.json({ success: true, page, limit, total, jobs });
 });
 
-// GET /api/jobs/:id
+// GET /api/jobs/:id// GET /api/jobs/:id
 export const getJob = asyncHandler(async (req, res) => {
   const job = await getJobOrThrow(req.params.id);
   const u = req.user;
+  const isOwner = sameId(job.client, u);
+  const isSelected = sameId(job.selectedFreelancer, u);
+  // A freelancer who bid must still be able to open the job after losing (to read the feedback).
+  const isBidder =
+    u.role === "freelancer" && !isOwner && !isSelected &&
+    !!(await Bid.exists({ job: job._id, freelancer: u._id }));
+
   const allowed =
-    u.role === "admin" ||
-    sameId(job.client, u) ||
-    sameId(job.selectedFreelancer, u) ||
+    u.role === "admin" || isOwner || isSelected || isBidder ||
     (u.role === "freelancer" && job.status === "open");
   if (!allowed) throw new AppError("You cannot view this job", 403);
 
   await job.populate([
     { path: "client", select: "name" },
-    { path: "selectedFreelancer", select: "name rating completedJobs" },
+    ...(u.role === "freelancer" && !isSelected
+      ? []
+      : [{ path: "selectedFreelancer", select: "name rating completedJobs" }]),
   ]);
-  res.json({ success: true, job });
-});
 
+  const data = job.toObject();
+  // Freelancers who were not chosen don't get to see who was.
+  if (u.role === "freelancer" && !isSelected) {
+    delete data.selectedFreelancer;
+    delete data.selectedBid;
+  }
+  res.json({ success: true, job: data });
+});
 // PATCH /api/jobs/:id   (owner, only while "open")
 // Price can't change after posting: freelancers were matched and notified using it.
 export const updateJob = asyncHandler(async (req, res) => {
@@ -128,14 +141,21 @@ export const cancelJob = asyncHandler(async (req, res) => {
   }
   res.json({ success: true, job });
 });
-
-// POST /api/jobs/:id/select   (owner or admin: close bidding now and let the AI pick)
+// POST /api/jobs/:id/select   (owner or admin)
+// = "Close bidding": new bids are refused from this moment (status leaves "open"),
+// then the AI picks one freelancer. Takes a few seconds, so the frontend shows a spinner.
 export const selectNow = asyncHandler(async (req, res) => {
   const job = await getJobOrThrow(req.params.id);
   if (req.user.role !== "admin" && !sameId(job.client, req.user)) {
     throw new AppError("This is not your job", 403);
   }
+  if (job.status !== "open") throw new AppError("Bidding is already closed for this job", 409);
+  const pending = await Bid.countDocuments({ job: job._id, status: "pending" });
+  if (pending === 0) throw new AppError("There are no bids to choose from yet", 409);
+
   const result = await selectFreelancerForJob(job._id);
   if (result.skipped) throw new AppError("This job is not open for selection", 409);
-  res.json({ success: true, result });
+
+  const updated = await Job.findById(job._id);
+  res.json({ success: true, result, job: updated });
 });

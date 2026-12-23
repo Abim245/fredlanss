@@ -6,6 +6,7 @@ import walletRoutes from "./wallet.js";
 import jobRoutes from "./job.js";
 import disputeRoutes from "./dispute.js";
 import notificationRoutes from "./notification.js";
+import bidRoutes from "./bid.js";
 
 // In app.js:  app.use("/api", routes)
 // (keep your own /api/auth and /api/users routes mounted separately)
@@ -17,5 +18,5 @@ router.use("/payments", paymentRoutes);
 router.use("/wallet", walletRoutes);
 router.use("/disputes", disputeRoutes);
 router.use("/notifications", notificationRoutes);
-
+router.use("/bids", bidRoutes);
 export default router;

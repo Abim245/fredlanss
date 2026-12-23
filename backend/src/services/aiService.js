@@ -76,6 +76,5 @@ export function fallbackRank(candidates) {
     .map((c, i) => ({
       bidId: c.bidId,
       score: Math.max(0, 100 - i * 10),
-      reason: "Fallback selection: highest rating and most completed jobs",
-    }));
+      reason: `Automatic ranking (AI unavailable): rating ${c.rating}, ${c.completedJobs} completed job(s).`,    }));
 }

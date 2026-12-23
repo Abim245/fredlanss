@@ -17,7 +17,6 @@ export async function getDisputes() {
 }
 export async function resolveDispute(id, arg) {
   const body = typeof arg === "string" ? { resolution: arg } : arg;
-  // body: { resolution, clientPercent?, adminNote? }
   const res = await api.patch(`/disputes/${id}/resolve`, body);
   return res.data;
 }
