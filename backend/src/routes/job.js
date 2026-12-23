@@ -6,9 +6,9 @@ import upload from "../middleware/upload.js";
 import { createJob, listJobs, getJob, updateJob, cancelJob, selectNow } from "../controllers/jobs.js";
 import { placeBid, listBids, getMyBid } from "../controllers/bid.js";
 import { submitWork, getSubmission, approveWork, requestRevision } from "../controllers/submission.js";
-import { raiseDispute } from "../controllers/dispute.js";
+import { raiseDispute , getJobDispute} from "../controllers/dispute.js";
 import { sendMessage, listMessages } from "../controllers/message.js";
-import { createReview } from "../controllers/review.js";
+import { createReview, listJobReviews } from "../controllers/review.js";
 
 const router = Router();
 router.use(protect); // every job route needs a logged-in user
@@ -26,9 +26,9 @@ router.post("/:id/submit", authorize("freelancer"), upload.array("files", 5), su
 router.get("/:id/submission", getSubmission);
 router.post("/:id/approve", authorize("client"), approveWork);
 router.post("/:id/request-revision", authorize("client"), requestRevision);
-
-router.post("/:id/dispute", authorize("client", "freelancer"), upload.array("evidence", 5), raiseDispute);
-router.route("/:id/messages").get(listMessages).post(sendMessage);
-router.post("/:id/reviews", authorize("client", "freelancer"), createReview);
+router.route("/:id/dispute")
+  .get(getJobDispute)
+  .post(authorize("client", "freelancer"), upload.array("evidence", 5), raiseDispute);
+router.route("/:id/reviews").get(listJobReviews).post(authorize("client", "freelancer"), createReview);
 
 export default router;

@@ -2,7 +2,8 @@ import { useState } from "react";
 import { placeBid } from "../api/jobs";
 import { toKobo } from "../utils/money";
 
-export default function BidForm({ jobId }) {
+// onSent: called after the bid is saved, so the job page can reload and show MyBidStatus
+export default function BidForm({ jobId, onSent }) {
   const [proposal, setProposal] = useState("");
   const [price, setPrice] = useState("");
   const [error, setError] = useState("");
@@ -25,6 +26,7 @@ export default function BidForm({ jobId }) {
         proposedPrice: toKobo(price),
       });
       setSent(true);
+      onSent?.();
     } catch (err) {
       setError(err.response?.data?.message || "Could not send your bid.");
     } finally {
@@ -66,11 +68,7 @@ export default function BidForm({ jobId }) {
         required
         className="input"
       />
-      <button
-        type="submit"
-        disabled={submitting}
-        className="btn-primary"
-      >
+      <button type="submit" disabled={submitting} className="btn-primary">
         {submitting ? "Sending..." : "Send bid"}
       </button>
     </form>

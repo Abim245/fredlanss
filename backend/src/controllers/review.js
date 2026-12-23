@@ -35,3 +35,14 @@ export const createReview = asyncHandler(async (req, res) => {
 
   res.status(201).json({ success: true, review });
 });
+
+// GET /api/jobs/:id/reviews   (client, selected freelancer or admin)
+// Lets the job page know whether I have already reviewed this job.
+export const listJobReviews = asyncHandler(async (req, res) => {
+  const job = await getJobOrThrow(req.params.id);
+  if (req.user.role !== "admin" && !isParticipant(job, req.user)) {
+    throw new AppError("Not allowed", 403);
+  }
+  const reviews = await Review.find({ job: job._id }).populate("reviewer", "name");
+  res.json({ success: true, reviews });
+});

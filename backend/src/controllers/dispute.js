@@ -12,10 +12,19 @@ export const raiseDispute = asyncHandler(async (req, res) => {
   requireFields(req.body, ["reason"]);
   const job = await getJobOrThrow(req.params.id);
   if (!isParticipant(job, req.user)) throw new AppError("You are not part of this job", 403);
+    // Evidence files arrive as multipart field "evidence" (multer), then go to Cloudinary.
   const evidence = await Promise.all(
-      (req.files || []).map(async (f) => (await uploadBuffer(f.buffer, `fredlanss/disputes/${job._id}`)).secure_url)
-    );
-  const dispute = await openDispute({ job, userId: req.user._id, reason: req.body.reason, evidence });
+    (req.files || []).map(
+      async (f) => (await uploadBuffer(f.buffer, `fredlanss/disputes/${job._id}`)).secure_url
+    )
+  );
+
+  const dispute = await openDispute({
+    job,
+    userId: req.user._id,
+    reason: req.body.reason,
+    evidence,
+  });
   const other = sameId(job.client, req.user) ? job.selectedFreelancer : job.client;
   const admins = await User.find({ role: "admin" }).select("_id");
   await notify(other, { type: "dispute_opened", message: `A dispute was opened on "${job.title}". Payments are frozen.`, job: job._id, email: true });
@@ -50,4 +59,17 @@ export const resolve = asyncHandler(async (req, res) => {
   }
   const result = await resolveDispute(req.params.id, req.user._id, { resolution, clientPercent, adminNote });
   res.json({ success: true, dispute: result.dispute, job: result.job });
+});
+
+// GET /api/jobs/:id/dispute   (client, selected freelancer or admin)
+// The latest dispute on this job (open or resolved), or null.
+export const getJobDispute = asyncHandler(async (req, res) => {
+  const job = await getJobOrThrow(req.params.id);
+  if (req.user.role !== "admin" && !isParticipant(job, req.user)) {
+    throw new AppError("Not allowed", 403);
+  }
+  const dispute = await Dispute.findOne({ job: job._id })
+    .sort({ createdAt: -1 })
+    .populate("raisedBy", "name role");
+  res.json({ success: true, dispute });
 });

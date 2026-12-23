@@ -1,3 +1,6 @@
+import { Link } from "react-router-dom";
+import { formatNaira } from "../utils/money";
+
 // Client view of the bids AFTER the AI has scored them.
 // bids come from GET /jobs/:id/bids (freelancer is populated: name, skills, rating, completedJobs).
 const rank = (a, b) => {
@@ -22,9 +25,16 @@ export default function BidResults({ bids }) {
           >
             <div className="flex justify-between items-start gap-4">
               <div>
-                <p className="font-semibold">{f.name ?? "Freelancer"}</p>
+                {f._id ? (
+                  <Link to={`/users/${f._id}`} className="font-semibold text-brand-700 underline">
+                    {f.name ?? "Freelancer"}
+                  </Link>
+                ) : (
+                  <p className="font-semibold">{f.name ?? "Freelancer"}</p>
+                )}
                 <p className="text-xs text-zinc-500">
-                  Rating {f.rating ? Number(f.rating).toFixed(1) : "none yet"} · {f.completedJobs ?? 0} completed{" "}
+                  Rating {f.rating ? Number(f.rating).toFixed(1) : "none yet"} ·{" "}
+                  {f.completedJobs ?? 0} completed{" "}
                   {f.completedJobs === 1 ? "job" : "jobs"}
                 </p>
               </div>
@@ -50,10 +60,15 @@ export default function BidResults({ bids }) {
             )}
 
             <p className="text-sm text-zinc-800 whitespace-pre-line">{bid.proposal}</p>
+            {bid.proposedPrice != null && (
+              <p className="text-sm">Proposed price: {formatNaira(bid.proposedPrice)}</p>
+            )}
 
             {bid.aiScore != null && (
               <div className="rounded bg-zinc-50 p-3 space-y-1">
-                <p className="text-sm font-medium">AI match score: {Math.round(bid.aiScore)}/100</p>
+                <p className="text-sm font-medium">
+                  AI match score: {Math.round(bid.aiScore)}/100
+                </p>
                 {bid.aiReason && <p className="text-sm text-zinc-700">{bid.aiReason}</p>}
               </div>
             )}

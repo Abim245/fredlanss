@@ -11,11 +11,14 @@ import PaymentCallback from "./pages/PaymentCallback";
 import Profile from "./pages/Profile";
 import AdminDisputes from "./pages/AdminDisputes";
 import Wallet from "./pages/Wallet";
+import UserProfile from "./components/UserProfile";
+
 function App() {
   return (
     <Routes>
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
+      <Route path="/users/:id" element={<UserProfile />} />
 
       <Route
         element={

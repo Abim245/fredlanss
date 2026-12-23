@@ -57,3 +57,17 @@ export async function getMyBids() {
   const res = await api.get("/bids/mine");
   return res.data.bids ?? [];
 }
+
+// ADD these to the bottom of src/api/jobs.js (it already imports `api`).
+// If you already added any of them earlier, don't add a second copy.
+
+
+export async function getJobDispute(jobId) {
+  const res = await api.get(`/jobs/${jobId}/dispute`);
+  return res.data.dispute ?? null;
+}
+
+export async function getJobReviews(jobId) {
+  const res = await api.get(`/jobs/${jobId}/reviews`);
+  return res.data.reviews ?? [];
+}

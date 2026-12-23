@@ -1,41 +1,27 @@
-import { useEffect, useState } from "react";
-import { getMyBid } from "../api/jobs";
-
 // Freelancer only. Shows the outcome of MY bid on this job, with the AI's feedback.
-// Renders nothing if I haven't bid.
-export default function MyBidStatus({ jobId, jobStatus }) {
-  const [bid, setBid] = useState(null);
-
-  // reload when the job status changes (e.g. open -> awaiting_funding after the AI chose)
-  useEffect(() => {
-    let cancelled = false;
-    getMyBid(jobId)
-      .then((b) => !cancelled && setBid(b))
-      .catch(() => !cancelled && setBid(null));
-    return () => {
-      cancelled = true;
-    };
-  }, [jobId, jobStatus]);
-
+// JobDetail loads the bid (getMyBid) and passes it in, so this component only displays it.
+export default function MyBidStatus({ bid, jobStatus }) {
   if (!bid) return null;
 
   const feedback = bid.aiReason && (
-    <div className="rounded bg-white/60 p-3 mt-2 space-y-1">
+    <div className="rounded bg-white/70 p-3 mt-2 space-y-1">
       {bid.aiScore != null && (
-        <p className="text-sm font-medium">AI match score: {Math.round(bid.aiScore)}/100</p>
+        <p className="text-sm font-medium">
+          AI match score: {Math.round(bid.aiScore)}/100
+        </p>
       )}
       <p className="text-sm">{bid.aiReason}</p>
     </div>
   );
 
   if (bid.status === "selected") {
+    // Once work has started, the escrow panels take over.
+    if (!["open", "matching", "awaiting_funding"].includes(jobStatus)) return null;
     return (
       <div className="card p-5 border-2 border-green-600 bg-green-50">
         <h2 className="font-semibold text-green-800">You were selected</h2>
         <p className="text-sm text-zinc-700">
-          {jobStatus === "awaiting_funding"
-            ? "The client is now funding the escrow. You can start once it is funded."
-            : "Congratulations, this job is yours."}
+          The client is now funding the escrow. You can start once it is funded.
         </p>
         {feedback}
       </div>
@@ -56,7 +42,8 @@ export default function MyBidStatus({ jobId, jobStatus }) {
     <div className="card p-5">
       <h2 className="font-semibold">Your bid is under review</h2>
       <p className="text-sm text-zinc-600">
-        The AI picks a freelancer when bidding closes. You'll get a notification with the result.
+        The AI picks a freelancer when bidding closes. You'll get a notification
+        with the result.
       </p>
     </div>
   );
